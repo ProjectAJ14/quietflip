@@ -1,9 +1,7 @@
 name: quietflip
 description: "An ad-free flip clock, countdown timer, and stopwatch."
 publish_to: 'none'
-# No +build suffix: Release passes the build number, and with one melos tags
-# vX.Y.Z+N, which release.yml's push of vX.Y.Z would not find.
-version: 0.1.0
+version: 0.1.0+1
 
 environment:
   sdk: ^3.8.0
