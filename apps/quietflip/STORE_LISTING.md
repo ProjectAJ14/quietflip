@@ -377,6 +377,28 @@ QuietFlip, hiçbir şeyin araya girmediği güzel bir çevirmeli saattir: reklam
 Reklam yok. Reklam için takip yok. Sadece zaman.
 ```
 
+## Google Play translations
+
+Entered in Play Console on 2026-12-05 for the 13 languages below (saved as
+draft). App name is `QuietFlip` everywhere; the full description is the same
+text as that language's App Store description above.
+
+| Language (Play code) | Short description (80 max) |
+|---|---|
+| Arabic (`ar`) | ساعة قلّابة ومؤقت وساعة إيقاف بلا إعلانات. هادئة، ملء الشاشة، بلا تشتيت. |
+| Chinese (Simplified) (`zh-CN`) | 无广告的翻页时钟、计时器和秒表。安静、全屏、无干扰。 |
+| French (`fr-FR`) | Horloge à palettes, minuteur et chronomètre sans pub. Calme, plein écran. |
+| German (`de-DE`) | Werbefreie Klappuhr, Timer und Stoppuhr. Ruhig, Vollbild, ohne Ablenkung. |
+| Hindi (`hi-IN`) | विज्ञापन-मुक्त फ्लिप घड़ी, टाइमर और स्टॉपवॉच। शांत, फ़ुल स्क्रीन, बिना रुकावट। |
+| Indonesian (`id`) | Jam flip, timer, dan stopwatch tanpa iklan. Tenang, layar penuh, tanpa gangguan. |
+| Italian (`it-IT`) | Orologio a palette, timer e cronometro, senza pubblicità. A schermo intero. |
+| Japanese (`ja-JP`) | 広告なしのフリップ時計、タイマー、ストップウォッチ。静かで全画面、邪魔なし。 |
+| Korean (`ko-KR`) | 광고 없는 플립 시계, 타이머, 스톱워치. 조용하고 전체 화면, 방해 없음. |
+| Portuguese (Brazil) (`pt-BR`) | Relógio flip, timer e cronômetro sem anúncios. Calmo, em tela cheia. |
+| Russian (`ru-RU`) | Перекидные часы, таймер и секундомер без рекламы. Спокойно, на весь экран. |
+| Spanish (Spain) (`es-ES`) | Reloj de paletas, temporizador y cronómetro sin anuncios. A pantalla completa. |
+| Turkish (`tr-TR`) | Reklamsız çevirmeli saat, zamanlayıcı ve kronometre. Sakin ve tam ekran. |
+
 ## Microsoft Store
 
 Not filled yet.
@@ -396,3 +418,4 @@ An ad-free flip clock, countdown timer, and stopwatch.
 | 2026-12-05 | Google Play | First name, short and full description (draft) |
 | 2026-12-05 | App Store (iOS) | First listing in English plus 13 translations; submitted with 0.1.1 |
 | 2026-12-05 | Mac App Store | Same listing and translations; submitted with 0.1.1 |
+| 2026-12-05 | Google Play | 13 translated listings added (draft) |
