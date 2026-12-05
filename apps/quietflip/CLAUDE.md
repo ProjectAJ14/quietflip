@@ -150,6 +150,12 @@ message naming what is missing; debug builds and `flutter run` are unaffected
 - **Another machine without that folder (or CI):** set the environment variables `ANDROID_KEYSTORE_FILE` (path of the decoded keystore), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; store the keystore base64-encoded as a secret and decode it in the job. Never commit a keystore or `key.properties`.
 - **Check the result:** `keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab` (or `apksigner verify --print-certs` for an APK) must show your upload certificate, not `CN=Android Debug`.
 
+## Store listing text (`STORE_LISTING.md`)
+
+`STORE_LISTING.md` holds the text every store shows (name, short and full
+description, per store). It is the source: change a listing there first, add
+a row to its History table, then paste it into the store console.
+
 ## Store screenshots (`store_screenshots/`)
 
 `flutter test store_screenshots/` (from this folder; run
