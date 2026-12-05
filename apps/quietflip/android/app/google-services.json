@@ -22,6 +22,22 @@
           }
         },
         {
+          "client_id": "894286222021-f8rvp5rh8ijai7musg8sfev4kfmvnj3p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "live.iajaykumar.quietflip",
+            "certificate_hash": "bdcf01bb748a2fb60eb8e8dfee24c3b677d6070c"
+          }
+        },
+        {
+          "client_id": "894286222021-v5l13e9anffikqlg08pl7b8a17ivihas.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "live.iajaykumar.quietflip",
+            "certificate_hash": "eb7d069876242715b550c05e402c941d4599159b"
+          }
+        },
+        {
           "client_id": "894286222021-7kus9o1j71v9fopqhbparq98ka9flfis.apps.googleusercontent.com",
           "client_type": 3
         }
