@@ -22,7 +22,8 @@ Widget footerBuilder(
         onTap: () {
           logger.d('Navigating to register screen');
 
-          context.go(AuthRoutes.signUp);
+          // Swap the page, keeping whatever opened sign-in underneath.
+          context.pushReplacement(AuthRoutes.signUp);
         },
       );
     case FooterType.register:
@@ -32,7 +33,7 @@ Widget footerBuilder(
         onTap: () {
           logger.d('Navigating to sign in screen');
 
-          context.go(AuthRoutes.signIn);
+          context.pushReplacement(AuthRoutes.signIn);
         },
       );
   }

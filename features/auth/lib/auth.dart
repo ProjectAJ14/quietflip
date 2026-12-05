@@ -32,7 +32,10 @@ Future<void> init(
   (configureProviders ?? FirebaseUIAuth.configureProviders)([
     EmailAuthProvider(),
     GoogleProvider(clientId: config.clientId, iOSPreferPlist: true),
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) AppleProvider(),
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.macOS))
+      AppleProvider(),
   ]);
 
   final sdk = firebaseAuth ?? FirebaseAuth.instance;

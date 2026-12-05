@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:auth/auth.dart';
+import 'package:auth/ui/components/back_bar.dart';
 import 'package:auth/ui/components/footer_builder.dart';
 import 'package:auth/ui/components/header_builder.dart';
 import 'package:core/core.dart' as core;
@@ -92,16 +95,20 @@ void main() {
       );
       final logger = di.get<core.Logger>();
       final signIn =
-          SignInScreen(
-                onSignedIn: (_) => signedIn++,
-                logger: logger,
-              ).build(context)
+          (SignInScreen(
+                        onSignedIn: (_) => signedIn++,
+                        logger: logger,
+                      ).build(context)
+                      as AuthBackBar)
+                  .child
               as ui.SignInScreen;
       final register =
-          RegisterScreen(
-                onSignedUp: (_) => signedUp++,
-                logger: logger,
-              ).build(context)
+          (RegisterScreen(
+                        onSignedUp: (_) => signedUp++,
+                        logger: logger,
+                      ).build(context)
+                      as AuthBackBar)
+                  .child
               as ui.RegisterScreen;
       final recovery =
           const ForgotPasswordScreen(
@@ -285,5 +292,38 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       router.dispose();
     }
+  });
+
+  testWidgets('back bar shows Back only over a page it can return to', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const AuthBackBar(child: Text('root page')),
+        ),
+        GoRoute(
+          path: AuthRoutes.signIn,
+          builder: (_, _) => const AuthBackBar(child: Text('pushed page')),
+        ),
+      ],
+    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(find.text('root page'), findsOneWidget);
+    expect(find.text(strings.generic.back), findsNothing);
+
+    unawaited(router.push(AuthRoutes.signIn));
+    await tester.pumpAndSettle();
+    expect(find.text('pushed page'), findsOneWidget);
+    expect(
+      MediaQuery.paddingOf(tester.element(find.text('pushed page'))).top,
+      0,
+    );
+    await tester.tap(find.text(strings.generic.back));
+    await tester.pumpAndSettle();
+    expect(find.text('root page'), findsOneWidget);
+    expect(find.text('pushed page'), findsNothing);
   });
 }

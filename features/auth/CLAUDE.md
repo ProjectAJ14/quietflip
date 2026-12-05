@@ -1,6 +1,6 @@
 # Quietflip: `features/auth`
 
-Firebase Authentication (email, Google, Apple on iOS) built on `firebase_ui_auth`:
+Firebase Authentication (email, Google, Apple on iOS and macOS) built on `firebase_ui_auth`:
 sign-in, register and forgot-password screens, the `AuthService` identity
 contract, the bearer-token adapter for `network`, route guards and a sign-out
 helper for other features. It must not decide where the user lands after auth
@@ -38,7 +38,7 @@ lib/
   data/token/firebase_auth_token_provider.dart  token cache, expiry, refresh, stale-response guard
   router/router.dart                AuthRouter, authRedirectLocation, authRedirect, signOut, GoAuthRoute
   ui/screens/                       SignIn / Register / ForgotPassword adapters (index.dart barrel)
-  ui/components/                    headerBuilder (app icon from `assets/app-icon.png`, app name, sign-in reason line), footerBuilder(context, action, type, logger) + FooterType (not exported)
+  ui/components/                    headerBuilder (app icon from `assets/app-icon.png`, app name, sign-in reason line), footerBuilder(context, action, type, logger) + FooterType, AuthBackBar (not exported)
 ```
 
 ## Rules
@@ -67,6 +67,12 @@ lib/
   `strings.sync.sign_in_reason` (an account is only for syncing settings).
 - `allowUnconfigured` exists only for the demo dashboard before Firebase is set up.
 - Screens and `footerBuilder` take `Logger` as a parameter; only `AuthRouter` and `init()` use `di`.
+- Sign-in and register are wrapped in `AuthBackBar`: a Back button
+  (`strings.generic.back`) above the FirebaseUI screen whenever the route can
+  pop. FirebaseUI's screens have no app bar. The app pushes sign-in, and the
+  footer swaps sign-in and register with `pushReplacement`, so the page that
+  opened sign-in stays underneath for Back, the iOS swipe and system back.
+  Never `go` between auth screens: it empties the stack and strands the user.
 - The footer's Register / Sign in link is an `AppButton.text` (press-down,
   no ink, 44 high). This feature's own `lib/` has no Material button,
   `InkWell` or `GestureDetector(onTap:)`;
@@ -90,9 +96,9 @@ lib/
 
 | File | Covers |
 |---|---|
-| `auth_service_test.dart` | `AuthServiceImp` identity + sign-out, sign-out error rethrown, `deleteAccount` success / signed out / failure logged and rethrown, `init()` registers types and `di.reset` disposes the token provider |
+| `auth_service_test.dart` | `AuthServiceImp` identity + sign-out, sign-out error rethrown, `deleteAccount` success / signed out / failure logged and rethrown, `init()` registers types and `di.reset` disposes the token provider, `AppleProvider` only on iOS/macOS |
 | `token_provider_test.dart` | expiry-driven reuse vs refresh, signed-out null, stream publish/clear, read and stream errors, late refresh after sign-out or account change, idempotent dispose, null token |
-| `presentation_test.dart` | `getAuthMethod`, every analytics call, route builders, SDK state actions invoke callbacks, forgot-password push with email, header, side and footer builders (header draws the bundled app icon at 4x), `GoAuthRoute` for no service / signed out / signed in, `signOut` with and without service, footer navigation |
+| `presentation_test.dart` | `getAuthMethod`, every analytics call, route builders, SDK state actions invoke callbacks, forgot-password push with email, header, side and footer builders (header draws the bundled app icon at 4x), `AuthBackBar` hidden at the root and popping when pushed, `GoAuthRoute` for no service / signed out / signed in, `signOut` with and without service, footer navigation |
 
 Pattern: `mocktail` mocks of `FirebaseAuth`, `User`, `IdTokenResult`, `AuthService`;
 `setUp(core.init)` / `tearDown(di.reset)` in widget tests.
