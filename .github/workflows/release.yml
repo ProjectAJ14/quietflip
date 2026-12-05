@@ -57,14 +57,25 @@ jobs:
       # vX.Y.Z+N while the app version carries a build suffix). `version` is
       # X.Y.Z without the suffix: stores get their build number from
       # build_number, never from the pubspec.
+      # When no package changed since the last release (only CI or docs did),
+      # melos makes no tag: rebuild the latest v* tag instead, with a new
+      # build number, and push nothing.
       - id: next
         run: |
           tag=$(git tag --points-at HEAD --list 'v*' | head -n 1)
-          if [ -z "$tag" ]; then echo "::error::melos created no v* tag"; exit 1; fi
+          new=true
+          if [ -z "$tag" ]; then
+            new=false
+            tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+            if [ -z "$tag" ]; then echo "::error::no v* tag to release or rebuild"; exit 1; fi
+            echo "::notice::No package changed since $tag; rebuilding it with build number ${{ github.run_number }}"
+          fi
           version=${tag#v}
           echo "version=${version%%+*}" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - run: git push origin HEAD:main "refs/tags/${{ steps.next.outputs.tag }}"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+      - if: steps.next.outputs.new == 'true'
+        run: git push origin HEAD:main "refs/tags/${{ steps.next.outputs.tag }}"
 
   # A store whose secrets are not all set is skipped with a notice, never
   # failed, so a release can ship the platforms that are ready.
