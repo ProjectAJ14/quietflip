@@ -3,6 +3,8 @@ import 'package:auth/data/services/auth_service_imp.dart';
 import 'package:core/core.dart';
 import 'package:di/di.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_ui_oauth_apple/firebase_ui_oauth_apple.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
@@ -87,4 +89,28 @@ void main() {
       expect(tokens.isAuthenticated, isFalse);
     },
   );
+
+  for (final (platform, expected) in [
+    (TargetPlatform.iOS, true),
+    (TargetPlatform.macOS, true),
+    (TargetPlatform.android, false),
+    (TargetPlatform.windows, false),
+  ]) {
+    test('Apple sign-in offered on $platform: $expected', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      di.register<Logger>(_Logger());
+      final auth = _Auth();
+      when(auth.idTokenChanges).thenAnswer((_) => const Stream<User?>.empty());
+      List<Object>? configured;
+      await module.init(
+        module.DefaultAuthConfig(clientId: 'client-id'),
+        firebaseAuth: auth,
+        configureProviders: (providers) => configured = providers,
+      );
+      debugDefaultTargetPlatformOverride = null;
+      expect(configured!.whereType<AppleProvider>().isNotEmpty, expected);
+      await di.reset();
+    });
+  }
 }

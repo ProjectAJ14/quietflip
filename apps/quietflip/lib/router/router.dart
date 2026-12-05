@@ -50,7 +50,8 @@ abstract final class AppRouter {
         ),
         ...FlipClockRouter(
           sync: di.has<CloudSync>() ? di.get<CloudSync>() : null,
-          onSignIn: (context) => context.go(auth.AuthRoutes.signIn),
+          // Pushed, so Back and the iOS swipe return to Settings.
+          onSignIn: (context) => context.push(auth.AuthRoutes.signIn),
           onSignOut: (_) => _signOutHere(),
           onDeleteAccount: (_) => _deleteAccount(),
         ).routes,

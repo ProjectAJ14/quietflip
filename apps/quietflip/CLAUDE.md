@@ -55,7 +55,8 @@ lib/
 - `CoreRoutes.home` redirects to `FlipClockRouter.home`. Sign-in is linked
   only from Settings > Account, which exists only when Firebase is up (no
   dead login button). Nothing in the UI links to the dashboard.
-- `FlipClockRouter` gets `sync`, `onSignIn` (`go(AuthRoutes.signIn)`),
+- `FlipClockRouter` gets `sync`, `onSignIn` (`push(AuthRoutes.signIn)`, so
+  Back and the iOS swipe return to Settings),
   `onSignOut` (`_signOutHere`: unregister the device token, then
   `AuthService.signOut()`; stays on Settings) and `onDeleteAccount`
   (`_deleteAccount`: `CloudSync.deleteAll()`, unregister the device, then

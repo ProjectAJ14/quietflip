@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auth/analytics/analytics.dart';
+import 'package:auth/ui/components/back_bar.dart';
 import 'package:auth/ui/components/footer_builder.dart';
 import 'package:auth/ui/components/header_builder.dart';
 import 'package:core/logger/logger.dart';
@@ -21,59 +22,66 @@ class RegisterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ui_auth.RegisterScreen(
-      showAuthActionSwitch: false,
-      actions: [
-        ui_auth.AuthStateChangeAction<ui_auth.SignedIn>((context, state) async {
-          logger.d('User registered successfully');
+    return AuthBackBar(
+      child: ui_auth.RegisterScreen(
+        showAuthActionSwitch: false,
+        actions: [
+          ui_auth.AuthStateChangeAction<ui_auth.SignedIn>((
+            context,
+            state,
+          ) async {
+            logger.d('User registered successfully');
 
-          final method = AuthAnalytics.getAuthMethod(state.user?.providerData);
-          unawaited(AuthAnalytics.logSignUpSuccess(method: method));
+            final method = AuthAnalytics.getAuthMethod(
+              state.user?.providerData,
+            );
+            unawaited(AuthAnalytics.logSignUpSuccess(method: method));
 
-          await onSignedUp(context);
-        }),
-        ui_auth.AuthStateChangeAction<ui_auth.UserCreated>((
-          context,
-          state,
-        ) async {
-          logger.d('User created successfully');
+            await onSignedUp(context);
+          }),
+          ui_auth.AuthStateChangeAction<ui_auth.UserCreated>((
+            context,
+            state,
+          ) async {
+            logger.d('User created successfully');
 
-          final method = AuthAnalytics.getAuthMethod(
-            state.credential.user?.providerData,
-          );
-          unawaited(AuthAnalytics.logSignUpSuccess(method: method));
+            final method = AuthAnalytics.getAuthMethod(
+              state.credential.user?.providerData,
+            );
+            unawaited(AuthAnalytics.logSignUpSuccess(method: method));
 
-          await onSignedUp(context);
-        }),
-        ui_auth.AuthStateChangeAction<ui_auth.AuthFailed>((
-          context,
-          state,
-        ) async {
-          logger.e('Registration failed: ${state.exception}');
+            await onSignedUp(context);
+          }),
+          ui_auth.AuthStateChangeAction<ui_auth.AuthFailed>((
+            context,
+            state,
+          ) async {
+            logger.e('Registration failed: ${state.exception}');
 
-          unawaited(
-            AuthAnalytics.logAuthError(
-              errorType: state.exception.runtimeType.toString(),
-              flowType: 'sign_up',
-              errorMessage: state.exception.toString(),
-              method: 'email',
-            ),
-          );
+            unawaited(
+              AuthAnalytics.logAuthError(
+                errorType: state.exception.runtimeType.toString(),
+                flowType: 'sign_up',
+                errorMessage: state.exception.toString(),
+                method: 'email',
+              ),
+            );
 
-          Toast.error(context, message: strings.errors.default_error_message);
-        }),
-      ],
-      footerBuilder: (context, action) {
-        return footerBuilder(context, action, FooterType.register, logger);
-      },
-      headerBuilder: (context, constraints, shrinkOffset) {
-        return headerBuilder(context);
-      },
-      // Wider than FirebaseUI's breakpoint (800) the header is not drawn;
-      // the side panel carries it instead.
-      sideBuilder: (context, constraints) {
-        return Center(child: headerBuilder(context));
-      },
+            Toast.error(context, message: strings.errors.default_error_message);
+          }),
+        ],
+        footerBuilder: (context, action) {
+          return footerBuilder(context, action, FooterType.register, logger);
+        },
+        headerBuilder: (context, constraints, shrinkOffset) {
+          return headerBuilder(context);
+        },
+        // Wider than FirebaseUI's breakpoint (800) the header is not drawn;
+        // the side panel carries it instead.
+        sideBuilder: (context, constraints) {
+          return Center(child: headerBuilder(context));
+        },
+      ),
     );
   }
 }
