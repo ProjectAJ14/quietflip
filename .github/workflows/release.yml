@@ -261,7 +261,9 @@ jobs:
     name: iOS (TestFlight)
     needs: [version, credentials]
     if: needs.credentials.outputs.ios == 'true'
-    runs-on: macos-latest
+    # Xcode 27 image (iOS 27 SDK): App Store Connect requires it for uploads
+    # from April 2027 (ITMS-90725). macos-latest still defaults to Xcode 26.
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -373,7 +375,8 @@ jobs:
     name: macOS (Mac App Store)
     needs: [version, credentials]
     if: needs.credentials.outputs.macos == 'true'
-    runs-on: macos-latest
+    # Same Xcode 27 image as the iOS job (macOS 27 SDK).
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

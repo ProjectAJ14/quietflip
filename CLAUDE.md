@@ -110,7 +110,11 @@ first bundle by hand, and give the service account release permission.
 `build.gradle.kts` reads the keystore from the `ANDROID_*` variables the job
 exports (see `apps/quietflip/CLAUDE.md`, Android release signing).
 
-iOS ships from the `ios` job on a macOS runner: `xcodebuild archive` and
+iOS ships from the `ios` job on GitHub's `xcode-27` runner image (Xcode 27,
+iOS 27 SDK; App Store Connect requires the iOS 27 SDK from April 2027, and
+`macos-latest` still defaults to Xcode 26; the macOS job uses the same
+image; move both to the next `xcode-NN` image when Apple raises the SDK
+floor again): `xcodebuild archive` and
 `-exportArchive` with automatic, cloud-managed signing through the App Store
 Connect API key (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`,
 `APP_STORE_CONNECT_API_KEY`, the same secrets as the screenshot upload; no
