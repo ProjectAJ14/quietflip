@@ -81,10 +81,24 @@ flip clock,desk clock,timer,stopwatch,pomodoro,nightstand,bedside,focus,countdow
 
 **Description** (4000 max): same text as the Google Play full description.
 
-**App Review notes**
+**App Review notes** (iOS; the macOS notes say "click" instead of "tap", note
+the device as "a physical device running the latest OS", and add that the Mac
+app has the same features). Written 2026-12-05 to answer Apple's Guideline 2.1
+"Information Needed" request; the screen recording goes in App Review
+Information > Attachment.
 
 ```text
-No account is needed: the clock, timer and stopwatch work without signing in. Signing in (Settings > Account) is optional and only syncs settings between devices.
+1. Screen recording: attached in the Attachment field below (recorded on a physical iPhone running the latest iOS, starting at app launch; shows the clock, timer, stopwatch, Pomodoro, skins, Settings, optional sign-in and account deletion).
+
+2. Purpose and audience: QuietFlip is an ad-free flip clock, countdown timer, stopwatch and Pomodoro timer for anyone who wants a calm desk or bedside clock. It replaces cluttered, ad-filled clock apps with a distraction-free full-screen clock.
+
+3. How to use it: no login is needed. The clock shows at launch; tap the clock to show the controls for timer, stopwatch, Pomodoro and skins. Settings > Account offers an optional sign-in (email, Google or Sign in with Apple) that only syncs settings between devices. To delete an account: Settings > Account > Delete account. No sample files or credentials are required.
+
+4. External services: Google Firebase only: Authentication (email, Google, Sign in with Apple) for the optional account, Cloud Firestore for settings sync, Analytics, Crashlytics and Cloud Messaging. No AI services, payment processors or data providers.
+
+5. Regions: the app works the same in every region where it is offered. It is not offered in China mainland.
+
+6. Regulated industry or protected material: not applicable. The app contains no third-party protected material.
 ```
 
 **App Privacy** (from `web/privacy.html`; no tracking):
@@ -419,3 +433,4 @@ An ad-free flip clock, countdown timer, and stopwatch.
 | 2026-12-05 | App Store (iOS) | First listing in English plus 13 translations; submitted with 0.1.1 |
 | 2026-12-05 | Mac App Store | Same listing and translations; submitted with 0.1.1 |
 | 2026-12-05 | Google Play | 13 translated listings added (draft) |
+| 2026-12-05 | App Store (iOS, macOS) | App Review notes rewritten for Apple's Guideline 2.1 information request (iOS 0.1.1 returned) |
