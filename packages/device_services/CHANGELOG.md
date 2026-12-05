@@ -1,3 +1,7 @@
+## 0.1.2+3
+
+ - Bump version to keep all packages in the workspace in lockstep.
+
 ## 0.1.1+2
 
  - **FIX**(device_services): hide the orientation lock on iPad. ([93034beb](https://github.com/ProjectAJ14/quietflip/commit/93034beb934d82fbd2bbb30217805c1a4d3ae3fe))

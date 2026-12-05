@@ -1,6 +1,6 @@
 name: analytics
 description: "Event tracking for Quietflip behind a swappable client interface."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

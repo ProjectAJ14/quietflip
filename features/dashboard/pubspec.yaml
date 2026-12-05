@@ -1,6 +1,6 @@
 name: dashboard
 description: "Bottom-navigation shell and starter tabs for Quietflip."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

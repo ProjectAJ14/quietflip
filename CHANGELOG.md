@@ -15,6 +15,51 @@ Packages with breaking changes:
 
 Packages with other changes:
 
+ - [`quietflip` - `v0.1.2+3`](#quietflip---v0123)
+
+Packages versioned in lockstep only:
+
+> Packages listed below have no changes of their own. Their versions have been bumped to keep all packages in this workspace in lockstep.
+
+ - `analytics` - `v0.1.2+3`
+ - `auth` - `v0.1.2+3`
+ - `cloud_sync` - `v0.1.2+3`
+ - `core` - `v0.1.2+3`
+ - `crashlytics` - `v0.1.2+3`
+ - `dashboard` - `v0.1.2+3`
+ - `design_system` - `v0.1.2+3`
+ - `developer` - `v0.1.2+3`
+ - `device_services` - `v0.1.2+3`
+ - `di` - `v0.1.2+3`
+ - `feature_flags` - `v0.1.2+3`
+ - `flip_clock` - `v0.1.2+3`
+ - `localization` - `v0.1.2+3`
+ - `network` - `v0.1.2+3`
+ - `notifications` - `v0.1.2+3`
+ - `timekeeping` - `v0.1.2+3`
+ - `utils` - `v0.1.2+3`
+
+---
+
+#### `quietflip` - `v0.1.2+3`
+
+ - **FIX**(android): drop USE_EXACT_ALARM, request SCHEDULE_EXACT_ALARM on all versions. ([e62b9bb8](https://github.com/ProjectAJ14/quietflip/commit/e62b9bb8d019f38fcd073a9f99f492813b0271c3))
+ - **DOCS**(store): record the 13 Google Play listing translations. ([dbe2bfb8](https://github.com/ProjectAJ14/quietflip/commit/dbe2bfb8c5aa8eae99fd91db3edd6622efc22e3b))
+ - **DOCS**(store): record the App Store listing and its 13 translations. ([07ea24cb](https://github.com/ProjectAJ14/quietflip/commit/07ea24cbf266eaa17b5f1dfc6a348b1056d1f429))
+
+
+## 2026-12-05
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
  - [`analytics` - `v0.1.1+2`](#analytics---v0112)
  - [`auth` - `v0.1.1+2`](#auth---v0112)
  - [`cloud_sync` - `v0.1.1+2`](#cloud_sync---v0112)

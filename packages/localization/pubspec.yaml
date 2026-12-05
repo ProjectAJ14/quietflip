@@ -1,6 +1,6 @@
 name: localization
 description: "Type-safe strings for Quietflip, generated from YAML with i69n."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

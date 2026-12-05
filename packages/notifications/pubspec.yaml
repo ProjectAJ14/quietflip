@@ -1,6 +1,6 @@
 name: notifications
 description: "Firebase Cloud Messaging, permissions and device-token management for Quietflip."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

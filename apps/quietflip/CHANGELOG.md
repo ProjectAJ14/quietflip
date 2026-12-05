@@ -1,3 +1,9 @@
+## 0.1.2+3
+
+ - **FIX**(android): drop USE_EXACT_ALARM, request SCHEDULE_EXACT_ALARM on all versions. ([e62b9bb8](https://github.com/ProjectAJ14/quietflip/commit/e62b9bb8d019f38fcd073a9f99f492813b0271c3))
+ - **DOCS**(store): record the 13 Google Play listing translations. ([dbe2bfb8](https://github.com/ProjectAJ14/quietflip/commit/dbe2bfb8c5aa8eae99fd91db3edd6622efc22e3b))
+ - **DOCS**(store): record the App Store listing and its 13 translations. ([07ea24cb](https://github.com/ProjectAJ14/quietflip/commit/07ea24cbf266eaa17b5f1dfc6a348b1056d1f429))
+
 ## 0.1.1+2
 
  - **REFACTOR**: every tap is a Pressable, enforced by a press gate. ([6bc173d1](https://github.com/ProjectAJ14/quietflip/commit/6bc173d1e0dedc68bce02660284fee82391b53f7))

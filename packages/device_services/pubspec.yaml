@@ -1,6 +1,6 @@
 name: device_services
 description: "Full screen, screen wake, screen brightness, local alerts, sounds, key-value storage and web links behind small contracts for Quietflip."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

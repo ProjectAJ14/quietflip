@@ -1,3 +1,7 @@
+## 0.1.2+3
+
+ - Bump version to keep all packages in the workspace in lockstep.
+
 ## 0.1.1+2
 
  - **REFACTOR**: every tap is a Pressable, enforced by a press gate. ([6bc173d1](https://github.com/ProjectAJ14/quietflip/commit/6bc173d1e0dedc68bce02660284fee82391b53f7))

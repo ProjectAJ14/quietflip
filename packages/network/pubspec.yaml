@@ -1,6 +1,6 @@
 name: network
 description: "HTTP layer for Quietflip: Dio client, interceptors, typed responses and error mapping."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

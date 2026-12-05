@@ -1,3 +1,7 @@
+## 0.1.2+3
+
+ - Bump version to keep all packages in the workspace in lockstep.
+
 ## 0.1.1+2
 
  - **FIX**(timer): preserve elapsed progress across backward clock corrections. ([e1816451](https://github.com/ProjectAJ14/quietflip/commit/e181645158cb6e5ae9d75af5f439b7e90718e88f))

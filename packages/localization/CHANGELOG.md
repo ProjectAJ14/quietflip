@@ -1,3 +1,7 @@
+## 0.1.2+3
+
+ - Bump version to keep all packages in the workspace in lockstep.
+
 ## 0.1.1+2
 
  - **FIX**: close review gaps in the island, presets and settings. ([3e59649a](https://github.com/ProjectAJ14/quietflip/commit/3e59649abe1ef8360dcf9516d84f0c9b724626a6))

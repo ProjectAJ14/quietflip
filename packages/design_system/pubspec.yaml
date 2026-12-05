@@ -1,6 +1,6 @@
 name: design_system
 description: "Theme, components and dialogs shared across Quietflip."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

@@ -1,6 +1,6 @@
 name: cloud_sync
 description: "Offline-first sync of named JSON documents for the signed-in user, behind a small contract for Quietflip."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:

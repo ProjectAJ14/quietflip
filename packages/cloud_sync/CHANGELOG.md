@@ -1,3 +1,7 @@
+## 0.1.2+3
+
+ - Bump version to keep all packages in the workspace in lockstep.
+
 ## 0.1.1+2
 
  - **FEAT**: add optional sign-in and the Settings account page. ([c33f5e67](https://github.com/ProjectAJ14/quietflip/commit/c33f5e6740579543c6916035caf0cd6f17ac7f48))

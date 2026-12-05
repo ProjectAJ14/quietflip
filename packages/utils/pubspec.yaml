@@ -1,6 +1,6 @@
 name: utils
 description: "Shared, dependency-light helpers for Quietflip."
-version: 0.1.1+2
+version: 0.1.2+3
 publish_to: 'none'
 
 environment:
