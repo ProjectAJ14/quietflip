@@ -1,6 +1,6 @@
 name: feature_flags
 description: "Remote-config backed feature flags for Quietflip."
-version: 0.1.0
+version: 0.1.1+2
 publish_to: 'none'
 
 environment:

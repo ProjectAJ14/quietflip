@@ -1,6 +1,6 @@
 name: timekeeping
 description: "Pure-Dart countdown state machine and time formatting for Quietflip."
-version: 0.1.0
+version: 0.1.1+2
 publish_to: 'none'
 
 environment:

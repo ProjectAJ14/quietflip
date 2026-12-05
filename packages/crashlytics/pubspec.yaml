@@ -1,6 +1,6 @@
 name: crashlytics
 description: "Crash and non-fatal error reporting for Quietflip."
-version: 0.1.0
+version: 0.1.1+2
 publish_to: 'none'
 
 environment:
