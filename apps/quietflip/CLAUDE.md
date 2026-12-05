@@ -274,6 +274,7 @@ Gotchas:
 | `startup_test.dart` | cold-start route queued until router exists; later routes navigate directly |
 | `app_identity_test.dart` | Android, iOS, macOS and the Windows toast id all carry `live.iajaykumar.quietflip`; none still says `io.nonstop` |
 | `android_release_signing_test.dart` | the Gradle release config never uses the debug key, fails release tasks without credentials, reads the private folder or `ANDROID_*` env vars, and `android/.gitignore` keeps keystores and `key.properties` out of git |
+| `exact_alarm_permission_test.dart` | the Android manifest requests `SCHEDULE_EXACT_ALARM` on every version and never `USE_EXACT_ALARM` |
 | `export_compliance_test.dart` | iOS and macOS `Info.plist` declare `ITSAppUsesNonExemptEncryption` = `false` |
 | `delete_account_page_test.dart` | `web/delete-account/index.html` (the Play Console data-deletion URL): names QuietFlip, one support email used by every `mailto:`, the in-app path matches the real `Settings`/`Account`/`Delete account` strings, asks for no password and loads no script, `firebase.json` publishes `build/web` and leaves the page out of the ignore list |
 | `splash_screen_test.dart` | `SplashScreen` draws the launch logo at `logoWidth`, centred, on black even in a light theme, labelled with the app name, then opens the clock |
@@ -285,6 +286,15 @@ Pattern: hand-written `_Logger`/`_Client` fakes, `mocktail` + `MockPlatformInter
 
 ## Gotchas
 
+- **No `USE_EXACT_ALARM` until there is a user-set alarm.** Google Play
+  accepts it only when the app's core function is an alarm clock or a
+  calendar (a declaration in Play Console > App content), and a timer does
+  not qualify. Timer alerts use `SCHEDULE_EXACT_ALARM`: granted by default
+  before Android 14; on 14+ the user allows it under Alarms & reminders,
+  otherwise `device_services` schedules them inexact and they can be a few
+  minutes late in the background. Add `USE_EXACT_ALARM` back (and update
+  `exact_alarm_permission_test.dart`) in the release that ships an alarm
+  clock, and declare "Alarm clock" in Play Console.
 - **The launch screen is always black.** The native screens cannot read
   the saved appearance, so they use `#000000` (Black, the default), and
   `SplashScreen` stays on `DesignColors.dark.bg` too so the hand-off never
