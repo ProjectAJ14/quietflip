@@ -1349,7 +1349,7 @@ class SyncMessages_ar extends SyncMessages {
   String get stays_body =>
       "يبقى على هذا الجهاز: السطوع والتدوير والإشعارات والمؤقت الجاري.";
   String get sync_header => "المزامنة";
-  String get sync_settings => "مزامنة الإعدادات";
+  String get sync_settings => "تطبيق على كل الأجهزة";
   String get sync_settings_note =>
       "تنتقل إعداداتك معك إلى كل جهاز تسجّل الدخول عليه.";
   String get last_synced => "آخر مزامنة";

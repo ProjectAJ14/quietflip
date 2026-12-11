@@ -374,7 +374,7 @@ sync:
   what_syncs_body: "Tema, skin, suara, setelan jam dan timer."
   stays_body: "Tetap di perangkat ini: kecerahan, rotasi, notifikasi, dan timer yang sedang berjalan."
   sync_header: "Sinkronisasi"
-  sync_settings: "Sinkronkan setelan"
+  sync_settings: "Terapkan ke semua perangkat"
   sync_settings_note: "Setelan Anda ikut ke setiap perangkat tempat Anda masuk."
   last_synced: "Terakhir disinkronkan"
   just_now: "Baru saja"

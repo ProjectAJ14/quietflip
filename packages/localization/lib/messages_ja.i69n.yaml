@@ -374,7 +374,7 @@ sync:
   what_syncs_body: "テーマ、スキン、サウンド、時計とタイマーの設定。"
   stays_body: "このデバイスのみ: 明るさ、回転、通知、実行中のタイマー。"
   sync_header: "同期"
-  sync_settings: "設定を同期"
+  sync_settings: "すべてのデバイスに適用"
   sync_settings_note: "ログインしたすべてのデバイスに設定が反映されます。"
   last_synced: "最終同期"
   just_now: "たった今"

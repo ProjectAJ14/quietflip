@@ -3,7 +3,7 @@
 Offline-first sync of named JSON documents for the signed-in user, over
 Firestore. It knows nothing about clocks or settings: callers choose the
 document names and payloads and decide which copy wins. It owns the sync
-status (for display), the per-device Sync settings switch and the last-sync
+status (for display), the per-device Apply to all devices switch and the last-sync
 time. Layer 3 (see `packages/CLAUDE.md`): depends on `core`, `di`,
 `device_services` (for `KeyValueStore`).
 

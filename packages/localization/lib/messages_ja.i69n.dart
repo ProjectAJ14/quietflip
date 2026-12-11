@@ -1331,7 +1331,7 @@ class SyncMessages_ja extends SyncMessages {
   String get what_syncs_body => "テーマ、スキン、サウンド、時計とタイマーの設定。";
   String get stays_body => "このデバイスのみ: 明るさ、回転、通知、実行中のタイマー。";
   String get sync_header => "同期";
-  String get sync_settings => "設定を同期";
+  String get sync_settings => "すべてのデバイスに適用";
   String get sync_settings_note => "ログインしたすべてのデバイスに設定が反映されます。";
   String get last_synced => "最終同期";
   String get just_now => "たった今";

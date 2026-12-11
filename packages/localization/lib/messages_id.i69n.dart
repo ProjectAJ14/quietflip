@@ -1354,7 +1354,7 @@ class SyncMessages_id extends SyncMessages {
   String get stays_body =>
       "Tetap di perangkat ini: kecerahan, rotasi, notifikasi, dan timer yang sedang berjalan.";
   String get sync_header => "Sinkronisasi";
-  String get sync_settings => "Sinkronkan setelan";
+  String get sync_settings => "Terapkan ke semua perangkat";
   String get sync_settings_note =>
       "Setelan Anda ikut ke setiap perangkat tempat Anda masuk.";
   String get last_synced => "Terakhir disinkronkan";

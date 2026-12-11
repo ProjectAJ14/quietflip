@@ -374,7 +374,7 @@ sync:
   what_syncs_body: "Tema, estilos, sonidos y ajustes del reloj y del temporizador."
   stays_body: "Se queda en este dispositivo: brillo, rotación, notificaciones y un temporizador en marcha."
   sync_header: "Sincronización"
-  sync_settings: "Sincronizar ajustes"
+  sync_settings: "Aplicar a todos los dispositivos"
   sync_settings_note: "Tus ajustes te acompañan a cada dispositivo donde inicies sesión."
   last_synced: "Última sincronización"
   just_now: "Ahora mismo"

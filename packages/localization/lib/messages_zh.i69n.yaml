@@ -374,7 +374,7 @@ sync:
   what_syncs_body: "主题、皮肤、声音、时钟和计时器设置。"
   stays_body: "仅保留在本设备：亮度、旋转、通知和正在运行的计时器。"
   sync_header: "同步"
-  sync_settings: "同步设置"
+  sync_settings: "应用到所有设备"
   sync_settings_note: "在你登录的每台设备上都使用同一套设置。"
   last_synced: "上次同步"
   just_now: "刚刚"

@@ -1333,7 +1333,7 @@ class SyncMessages_ko extends SyncMessages {
   String get what_syncs_body => "테마, 스킨, 소리, 시계 및 타이머 설정.";
   String get stays_body => "이 기기에만 유지: 밝기, 회전, 알림, 실행 중인 타이머.";
   String get sync_header => "동기화";
-  String get sync_settings => "설정 동기화";
+  String get sync_settings => "모든 기기에 적용";
   String get sync_settings_note => "로그인한 모든 기기에서 같은 설정을 사용합니다.";
   String get last_synced => "마지막 동기화";
   String get just_now => "방금";

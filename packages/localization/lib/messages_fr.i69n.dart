@@ -1361,7 +1361,7 @@ class SyncMessages_fr extends SyncMessages {
   String get stays_body =>
       "Reste sur cet appareil : luminosité, rotation, notifications et minuteur en cours.";
   String get sync_header => "Synchro";
-  String get sync_settings => "Synchroniser les réglages";
+  String get sync_settings => "Appliquer à tous les appareils";
   String get sync_settings_note =>
       "Vos réglages vous suivent sur chaque appareil où vous vous connectez.";
   String get last_synced => "Dernière synchro";

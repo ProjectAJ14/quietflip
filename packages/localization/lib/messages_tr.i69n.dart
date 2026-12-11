@@ -1361,7 +1361,7 @@ class SyncMessages_tr extends SyncMessages {
   String get stays_body =>
       "Bu cihazda kalanlar: parlaklık, döndürme, bildirimler ve çalışan zamanlayıcı.";
   String get sync_header => "Eşitleme";
-  String get sync_settings => "Ayarları eşitle";
+  String get sync_settings => "Tüm cihazlara uygula";
   String get sync_settings_note =>
       "Ayarlarınız oturum açtığınız her cihazda sizinle olur.";
   String get last_synced => "Son eşitleme";

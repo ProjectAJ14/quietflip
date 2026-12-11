@@ -374,7 +374,7 @@ sync:
   what_syncs_body: "Tema, görünümler, sesler, saat ve zamanlayıcı ayarları."
   stays_body: "Bu cihazda kalanlar: parlaklık, döndürme, bildirimler ve çalışan zamanlayıcı."
   sync_header: "Eşitleme"
-  sync_settings: "Ayarları eşitle"
+  sync_settings: "Tüm cihazlara uygula"
   sync_settings_note: "Ayarlarınız oturum açtığınız her cihazda sizinle olur."
   last_synced: "Son eşitleme"
   just_now: "Az önce"
