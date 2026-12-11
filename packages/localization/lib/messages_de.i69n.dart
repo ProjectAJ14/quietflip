@@ -1365,7 +1365,7 @@ class SyncMessages_de extends SyncMessages {
   String get stays_body =>
       "Bleibt auf diesem Gerät: Helligkeit, Drehung, Mitteilungen und ein laufender Timer.";
   String get sync_header => "Sync";
-  String get sync_settings => "Einstellungen synchronisieren";
+  String get sync_settings => "Auf alle Geräte anwenden";
   String get sync_settings_note =>
       "Deine Einstellungen folgen dir auf jedes Gerät, auf dem du dich anmeldest.";
   String get last_synced => "Zuletzt synchronisiert";

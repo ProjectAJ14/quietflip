@@ -91,15 +91,16 @@ class _Logger implements Logger {
   void e(String message, [Object? error, StackTrace? stackTrace]) {}
 }
 
+/// Comfortably longer than the 300 ms debounce.
 const _second = Duration(seconds: 1);
 
 void main() {
-  test('a change is pushed once, 1 s later, with its stamp', () {
+  test('a change is pushed once, 300 ms later, with its stamp', () {
     fakeAsync((time) {
       final d = _Device(time)..start();
       d.change((s) => s.copyWith(theme: ClockTheme.light));
       expect(d.stamp, d.now.millisecondsSinceEpoch);
-      time.elapse(const Duration(milliseconds: 999));
+      time.elapse(const Duration(milliseconds: 299));
       expect(d.cloud.pushes, isEmpty);
       time.elapse(const Duration(milliseconds: 1));
       final push = d.cloud.pushes.single;
@@ -187,6 +188,23 @@ void main() {
       d.change((s) => s.copyWith(use24h: false));
       time.elapse(_second);
       expect(d.cloud.pushes, hasLength(1));
+      d.close();
+    });
+  });
+
+  test('a change made after applying a copy from a device whose clock is '
+      'ahead still wins', () {
+    fakeAsync((time) {
+      final d = _Device(time)..start();
+      final ahead = d.now.millisecondsSinceEpoch + 5000;
+      d.remote(const ClockSettings(theme: ClockTheme.light).toJson(), ahead);
+      d.change((s) => s.copyWith(use24h: false));
+      expect(d.stamp, ahead + 1);
+      time.elapse(_second);
+      final push = d.cloud.pushes.single;
+      expect(push.updatedAt, ahead + 1);
+      expect(push.data['use24h'], isFalse);
+      expect(push.data['theme'], 'light');
       d.close();
     });
   });

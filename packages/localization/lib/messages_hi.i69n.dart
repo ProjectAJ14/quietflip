@@ -1354,7 +1354,7 @@ class SyncMessages_hi extends SyncMessages {
   String get stays_body =>
       "इसी डिवाइस पर रहता है: चमक, रोटेशन, सूचनाएं और चलता टाइमर।";
   String get sync_header => "सिंक";
-  String get sync_settings => "सेटिंग सिंक करें";
+  String get sync_settings => "सभी डिवाइस पर लागू करें";
   String get sync_settings_note =>
       "आप जिस भी डिवाइस पर साइन इन करें, आपकी सेटिंग वहाँ साथ रहती हैं।";
   String get last_synced => "पिछला सिंक";

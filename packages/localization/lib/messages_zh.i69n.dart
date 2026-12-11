@@ -1327,7 +1327,7 @@ class SyncMessages_zh extends SyncMessages {
   String get what_syncs_body => "主题、皮肤、声音、时钟和计时器设置。";
   String get stays_body => "仅保留在本设备：亮度、旋转、通知和正在运行的计时器。";
   String get sync_header => "同步";
-  String get sync_settings => "同步设置";
+  String get sync_settings => "应用到所有设备";
   String get sync_settings_note => "在你登录的每台设备上都使用同一套设置。";
   String get last_synced => "上次同步";
   String get just_now => "刚刚";

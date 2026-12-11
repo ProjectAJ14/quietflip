@@ -29,7 +29,7 @@ sync.watch('clock_settings').listen((remote) { ... });
 
 | Status | Meaning |
 | --- | --- |
-| `SyncOff` | signed out, or the Sync settings switch is off |
+| `SyncOff` | signed out, or the Apply to all devices switch is off |
 | `SyncPending` | a push (or the first check after sign-in) is in flight |
 | `SyncWaiting` | still in flight after 5 s: no connection; the SDK sends it on reconnect |
 | `SyncDone(at)` | this device matches the cloud as of `at` |

@@ -396,7 +396,7 @@ sync:
   what_syncs_body: "Theme, skins, sounds, clock and timer settings."
   stays_body: "Stays on this device: brightness, rotation, notifications and a running timer."
   sync_header: "Sync"
-  sync_settings: "Sync settings"
+  sync_settings: "Apply to all devices"
   sync_settings_note: "Your settings follow you to every device you sign in on."
   last_synced: "Last synced"
   just_now: "Just now"

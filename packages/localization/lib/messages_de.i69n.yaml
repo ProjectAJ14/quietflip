@@ -374,7 +374,7 @@ sync:
   what_syncs_body: "Design, Skins, Töne, Uhr- und Timer-Einstellungen."
   stays_body: "Bleibt auf diesem Gerät: Helligkeit, Drehung, Mitteilungen und ein laufender Timer."
   sync_header: "Sync"
-  sync_settings: "Einstellungen synchronisieren"
+  sync_settings: "Auf alle Geräte anwenden"
   sync_settings_note: "Deine Einstellungen folgen dir auf jedes Gerät, auf dem du dich anmeldest."
   last_synced: "Zuletzt synchronisiert"
   just_now: "Gerade eben"

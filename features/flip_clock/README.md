@@ -83,7 +83,7 @@ Everything is saved at once and restored on launch.
 - **Account** (a card at the bottom of the list on phones, at the bottom of
   the sidebar on tablets and desktop; only when Firebase is configured):
   signed out, it explains that you only need to sign in to get your
-  settings on your other devices. Signed in: a **Sync settings** switch (on
+  settings on your other devices. Signed in: an **Apply to all devices** switch (on
   by default, per device), when the last sync happened, sign out (settings
   stay on the device) and delete account. Sync problems ("Waiting for a
   connection", "Couldn't sync…") show here only: never a toast or a

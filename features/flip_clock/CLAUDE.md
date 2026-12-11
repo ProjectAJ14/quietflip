@@ -420,7 +420,7 @@ lib/
   `bodyMedium` `inkSubtle`, `danger` when failed); one merged semantics node.
   The page signed out: headline, body, Sign in to sync (`AppButton.filled`, full
   width up to 320), What syncs / Stays on this device. Signed in: email and
-  provider, Sync settings switch, `LastSyncedRow` ("Just now" < 60 s, "N min
+  provider, Apply to all devices switch (`strings.sync.sync_settings`), `LastSyncedRow` ("Just now" < 60 s, "N min
   ago" < 60 min, "Today at 14:05" by `use24h`, else the medium date; one
   `Timer.periodic` of 30 s, cancelled on dispose), a status line (live
   region; pending, waiting, failed offline / denied (taps to sign in) /
@@ -563,11 +563,14 @@ Rules:
 - `SettingsSync` (only when `init` gets a `CloudSync`) pushes
   `ClockSettings.toJson()` minus `SettingsSync.deviceOnly` (`systemAlerts`,
   `lastMode`, `orientation`, `digitBrightness`) as document `clock_settings`,
-  1 s after the last change (trailing debounce). The countdown snapshot has
+  300 ms after the last change (trailing debounce; short because it is the
+  delay the other devices see, which apply it while running). The countdown snapshot has
   its own key and never syncs. A change that touches only device-only keys
   pushes nothing.
 - Each synced change is stamped at once (`flip_clock.settings_updated_at`,
-  ms; absent = 0). Cloud copy newer than the stamp: its synced fields are
+  ms; absent = 0) with the device's time, or the last stamp seen + 1 when
+  that is later: a change made after applying another device's copy wins
+  even when this device's clock is behind (otherwise it would bounce back). Cloud copy newer than the stamp: its synced fields are
   applied over the current settings (device-only kept, maps normalised by a
   JSON round trip), saved locally with the cloud's stamp
   (`update(next, source: SettingsSource.cloud)`, so analytics does not count

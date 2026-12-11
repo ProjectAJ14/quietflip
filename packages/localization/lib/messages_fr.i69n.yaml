@@ -374,7 +374,7 @@ sync:
   what_syncs_body: "Thème, habillages, sons, réglages de l’horloge et des minuteurs."
   stays_body: "Reste sur cet appareil : luminosité, rotation, notifications et minuteur en cours."
   sync_header: "Synchro"
-  sync_settings: "Synchroniser les réglages"
+  sync_settings: "Appliquer à tous les appareils"
   sync_settings_note: "Vos réglages vous suivent sur chaque appareil où vous vous connectez."
   last_synced: "Dernière synchro"
   just_now: "À l’instant"

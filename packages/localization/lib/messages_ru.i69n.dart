@@ -1360,7 +1360,7 @@ class SyncMessages_ru extends SyncMessages {
   String get stays_body =>
       "Остаётся на этом устройстве: яркость, поворот, уведомления и запущенный таймер.";
   String get sync_header => "Синхронизация";
-  String get sync_settings => "Синхронизировать настройки";
+  String get sync_settings => "Применять на всех устройствах";
   String get sync_settings_note =>
       "Ваши настройки будут на каждом устройстве, где вы вошли.";
   String get last_synced => "Последняя синхронизация";

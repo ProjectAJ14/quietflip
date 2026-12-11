@@ -1352,7 +1352,7 @@ class SyncMessages implements i69n.I69nMessageBundle {
   String get stays_body =>
       "Stays on this device: brightness, rotation, notifications and a running timer.";
   String get sync_header => "Sync";
-  String get sync_settings => "Sync settings";
+  String get sync_settings => "Apply to all devices";
   String get sync_settings_note =>
       "Your settings follow you to every device you sign in on.";
   String get last_synced => "Last synced";

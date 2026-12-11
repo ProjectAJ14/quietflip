@@ -18,7 +18,7 @@ class SettingsSync {
     required CloudSync sync,
     required KeyValueStore store,
     DateTime Function() now = DateTime.now,
-    Duration debounce = const Duration(seconds: 1),
+    Duration debounce = const Duration(milliseconds: 300),
   }) : _settings = settings,
        _sync = sync,
        _store = store,
@@ -74,8 +74,9 @@ class SettingsSync {
     final encoded = _encode(next);
     if (encoded == _last) return;
     _last = encoded;
-    unawaited(_stamp(_now().millisecondsSinceEpoch));
-    // Trailing debounce: a slider drag sends one write, not forty.
+    unawaited(_stamp(_nextStamp()));
+    // Trailing debounce: a slider drag sends one write, not forty. Short,
+    // because it is the delay the user's other devices see.
     _pending?.cancel();
     _pending = Timer(_debounce, () => unawaited(_push()));
   }
@@ -94,11 +95,19 @@ class SettingsSync {
       await _stamp(remote.updatedAt);
       await _settings.update(next, source: SettingsSource.cloud);
     } else if (remote == null || remote.updatedAt < _updatedAt) {
-      if (_updatedAt == 0) await _stamp(_now().millisecondsSinceEpoch);
+      if (_updatedAt == 0) await _stamp(_nextStamp());
       _pending?.cancel();
       await _push();
     }
     // Equal: already in step.
+  }
+
+  /// Now, but always after the last stamp seen: a change made here after
+  /// applying another device's copy must win even when this device's clock
+  /// is behind that device's, or the other device would send its copy back.
+  int _nextStamp() {
+    final now = _now().millisecondsSinceEpoch;
+    return now > _updatedAt ? now : _updatedAt + 1;
   }
 
   Future<void> _stamp(int updatedAt) async {

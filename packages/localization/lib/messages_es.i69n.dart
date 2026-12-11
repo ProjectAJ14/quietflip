@@ -1360,7 +1360,7 @@ class SyncMessages_es extends SyncMessages {
   String get stays_body =>
       "Se queda en este dispositivo: brillo, rotación, notificaciones y un temporizador en marcha.";
   String get sync_header => "Sincronización";
-  String get sync_settings => "Sincronizar ajustes";
+  String get sync_settings => "Aplicar a todos los dispositivos";
   String get sync_settings_note =>
       "Tus ajustes te acompañan a cada dispositivo donde inicies sesión.";
   String get last_synced => "Última sincronización";
