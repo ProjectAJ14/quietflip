@@ -94,6 +94,53 @@ jobs:
       - run: ./gradlew :live_activity:testDebugUnitTest
         working-directory: apps/quietflip/android
 
+  # The XCTest suite of the Live Activity's decisions (cards, text, digit
+  # positions, buttons, the plugin's argument and URL reading): the
+  # `RunnerTests` target, hosted in the app on a simulator. No signing and
+  # no secrets. Same image as the Release workflow's iOS job, so the tests
+  # compile with the Xcode that ships the app.
+  ios:
+    name: iOS unit tests
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          cache: true
+      - run: dart pub get
+      # Writes Flutter's Xcode config and the plugins' Swift package and
+      # runs `pod install`; xcodebuild below does the build.
+      - run: flutter build ios --config-only --simulator --debug
+        working-directory: apps/quietflip
+      # The newest iOS runtime's first iPhone, whatever the image names it.
+      - name: Pick a simulator
+        id: simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | jq -r '
+            [.devices | to_entries[]
+              | select(.key | test("SimRuntime\\.iOS-"))
+              | {version: (.key | split("iOS-")[1] | split("-") | map(tonumber)),
+                 phones: [.value[] | select(.name | startswith("iPhone"))]}
+              | select(.phones | length > 0)]
+            | sort_by(.version) | last | .phones[0].udid // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::No iPhone simulator on this image"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Test
+        working-directory: apps/quietflip/ios
+        run: >-
+          xcodebuild test
+          -workspace Runner.xcworkspace -scheme Runner
+          -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}'
+          -only-testing:RunnerTests
+          -parallel-testing-enabled NO
+          CODE_SIGNING_ALLOWED=NO
+
   # Ships the Web build job's output to a preview channel once every check
   # passes (link commented on the PR, expires after 7 days). The live site
   # at https://quietflip.web.app is deployed only by the Release workflow.

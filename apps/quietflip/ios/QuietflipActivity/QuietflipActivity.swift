@@ -7,6 +7,11 @@ import WidgetKit
 // this only draws it. The time and the bar move by themselves: the system
 // animates `Text(timerInterval:)` and `ProgressView(timerInterval:)`, so no
 // update is needed per second.
+//
+// Every decision (which cards, what text, where the digits land, which
+// buttons) is made in the plugin's RunningActivityLayout.swift, which this
+// target compiles by reference and which has unit tests. The views here
+// only read it: put new arithmetic or conditions there, not here.
 
 @main
 struct QuietflipActivityBundle: WidgetBundle {
@@ -55,7 +60,7 @@ struct RunningActivityWidget: Widget {
           .font(Palette.digits(size: 17))
           .monospacedDigit()
           .multilineTextAlignment(.trailing)
-          .frame(width: context.state.fromAnHour ? 58 : 42, alignment: .trailing)
+          .frame(width: context.state.compactWidth(now: Date()), alignment: .trailing)
       } minimal: {
         BrandMark()
       }
@@ -90,39 +95,6 @@ extension Color {
       green: Double((hex >> 8) & 0xff) / 255,
       blue: Double(hex & 0xff) / 255)
   }
-}
-
-extension RunningActivityAttributes.ContentState {
-  /// The whole hours of the time shown. Read when the view is built, which
-  /// is at each update and when the activity goes stale.
-  fileprivate var hours: Int {
-    switch mode {
-    case .countdown: return Int(max(0, (endsAt ?? .distantPast).timeIntervalSinceNow)) / 3600
-    case .countUp: return Int(max(0, -(startedAt ?? .distantFuture).timeIntervalSinceNow)) / 3600
-    case .paused: return (pausedSeconds ?? 0) / 3600
-    }
-  }
-
-  /// Whether the time needs an hours field (`1:05:00`).
-  fileprivate var fromAnHour: Bool { hours > 0 }
-
-  /// The hours the cards show. A count up under an hour goes stale at the
-  /// hour, which rebuilds the view; that rebuild can come a moment early, so
-  /// a stale one is taken to have reached the hour.
-  fileprivate func cardHours(stale: Bool) -> Int {
-    mode == .countUp && stale ? max(hours, 1) : hours
-  }
-
-  /// Whether a countdown has run out (the app, when it is alive, ends the
-  /// activity; this is what shows when it is not).
-  fileprivate func isOver(stale: Bool) -> Bool {
-    guard mode == .countdown else { return false }
-    let left = (endsAt ?? .distantPast).timeIntervalSinceNow
-    return left <= 0 || (stale && left < Self.early)
-  }
-
-  /// How early a stale rebuild is still taken as having reached its moment.
-  private static let early: TimeInterval = 5
 }
 
 // MARK: - Title row
@@ -172,24 +144,13 @@ private struct TimeText: View {
   let state: RunningActivityAttributes.ContentState
 
   var body: some View {
-    switch state.mode {
-    case .countdown:
-      let end = state.endsAt ?? Date()
-      Text(timerInterval: min(state.startedAt ?? end, end)...end, countsDown: true)
+    if let running = state.interval(pad: 0, now: Date()) {
+      Text(timerInterval: running.range, countsDown: running.countsDown)
         .foregroundColor(Palette.digit)
-    case .countUp:
-      Text(timerInterval: (state.startedAt ?? Date())...Date.distantFuture, countsDown: false)
-        .foregroundColor(Palette.digit)
-    case .paused:
-      Text(Self.clock(state.pausedSeconds ?? 0))
+    } else {
+      Text(RunningActivityAttributes.ContentState.clock(state.pausedSeconds ?? 0))
         .foregroundColor(Palette.secondary)
     }
-  }
-
-  /// As the system prints a running timer: `0:05`, `7:15`, `1:05:00`.
-  static func clock(_ seconds: Int) -> String {
-    let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60)
-    return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
   }
 }
 
@@ -203,55 +164,29 @@ private struct TimeRow: View {
     HStack(spacing: 8) {
       FlipTime(state: state, stale: stale)
       Spacer(minLength: 4)
-      // Nothing is left to pause or reset once a countdown has run out.
-      if !state.isOver(stale: stale) {
-        ForEach(Array(state.actions.prefix(2).enumerated()), id: \.offset) { index, action in
-          ActionButton(activity: id, action: action, primary: index == 0)
-        }
+      // None once a countdown has run out.
+      let buttons = state.buttons(now: Date(), stale: stale)
+      ForEach(Array(buttons.enumerated()), id: \.offset) { index, action in
+        ActionButton(activity: id, action: action, primary: index == 0)
       }
     }
   }
 }
 
 /// The time as `H:MM:SS` text for the cards, moved by the system (static
-/// when paused).
-///
-/// The system only pads the minutes (`09`) when the text has an hours
-/// field, so under an hour the running time is shown one hour off
-/// (`1:09:03`): the cards' mask hides the `1:`. A countdown would then run
-/// on past its end, so one that is over is drawn as zeros; the activity
-/// goes stale at its end, which rebuilds this view.
-///
-/// A countdown from an hour up would lose its hours field on the way
-/// down, and nothing rebuilds the view at that moment. So it is shown ten
-/// hours off (`11:00:25`, later `10:59:59`): the text keeps one shape to
-/// its end, `FlipTime` hides the first digit and draws a `0` there.
+/// when paused or over). `CardLayout` says which text and why.
 private struct CardTime: View {
   let state: RunningActivityAttributes.ContentState
-  let pad: TimeInterval
-  let over: Bool
+  let layout: CardLayout
+  let now: Date
 
   var body: some View {
-    switch state.mode {
-    case .countdown:
-      let end = state.endsAt ?? Date()
-      if over {
-        Text(verbatim: "0:00:00").foregroundColor(Palette.digit)
-      } else {
-        Text(
-          timerInterval: min(state.startedAt ?? end, end)...end.addingTimeInterval(pad),
-          countsDown: true
-        )
+    if let text = layout.fixedText {
+      Text(verbatim: text)
+        .foregroundColor(state.mode == .paused ? Palette.secondary : Palette.digit)
+    } else if let running = state.interval(pad: layout.pad, now: now) {
+      Text(timerInterval: running.range, countsDown: running.countsDown)
         .foregroundColor(Palette.digit)
-      }
-    case .countUp:
-      let start = (state.startedAt ?? Date()).addingTimeInterval(-pad)
-      Text(timerInterval: start...Date.distantFuture, countsDown: false)
-        .foregroundColor(Palette.digit)
-    case .paused:
-      let t = state.pausedSeconds ?? 0
-      Text(verbatim: String(format: "%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60))
-        .foregroundColor(Palette.secondary)
     }
   }
 }
@@ -265,73 +200,35 @@ private struct FlipTime: View {
   // running time once a minute and prints its seconds as `--`.
   @Environment(\.isLuminanceReduced) private var dimmed
 
-  // The line box (1.0 em above the baseline, 0.2 below) centres lower than
-  // the digits (0.7 em tall): lift them onto the fold.
-  private static let lift: CGFloat = 0.05
-  // How far `--` pulls the digits right when dimmed (measured on screen,
-  // the same at both card sizes).
-  private static let dashShift: CGFloat = 6
-  // Room left of the cards for the text the mask hides (`1:`).
-  private static let overflow: CGFloat = 64
-
   var body: some View {
-    let hours = state.cardHours(stale: stale)
-    let over = state.isOver(stale: stale)
-    // Three cards leave no room for the buttons at full size: with an hours
-    // card everything is a little smaller.
-    let scale: CGFloat = hours > 0 ? 0.85 : 1
-    let card = CGSize(width: 76 * scale, height: 80 * scale)
-    let gap = 8 * scale
-    let size = 60 * scale
-    // Barlow Condensed Bold: every digit is 0.498 em wide (tabular), the
-    // colon 0.275 em. One text view cannot be split over the cards, so the
-    // letter spacing is chosen to put the pairs one card pitch apart (2
-    // digits + the colon + 3 spacings = card + gap). That lands each colon
-    // in a gap, where the mask hides it.
-    let digit = size * 0.498
-    let colon = size * 0.275
-    let spacing = (card.width + gap - 2 * digit - colon) / 3
-    // From a card's edge to a centred pair of digits.
-    let margin = (card.width - 2 * digit - spacing) / 2
-    // What the mask cuts off each card's sides, so no part of a colon
-    // shows; the digits stay clear of it (`margin` is wider).
-    let trim = 4 * scale
-    let cards = hours > 0 ? 3 : 2
-    let widths = Array(repeating: card.width, count: cards)
-    let width = card.width * CGFloat(cards) + gap * CGFloat(cards - 1)
-    // Dimmed, a running time has no seconds: that card stays empty.
-    // A countdown that is over is plain zeros, seconds included.
-    let noSeconds = dimmed && state.mode != .paused && !over
-    // A running countdown from an hour up is shown ten hours off (see
-    // `CardTime`); the app's longest timer is under two hours.
-    let tenPad = state.mode == .countdown && hours > 0 && hours < 10 && !over
-    // Where the hidden first digit ends on the hours card.
-    let tens = margin + digit + spacing / 2 - (noSeconds ? Self.dashShift : 0)
+    let now = Date()
+    let layout = CardLayout(state: state, now: now, stale: stale, dimmed: dimmed)
+    let cards = 0..<layout.cards
+    let lift = -layout.size * CardLayout.lift
     ZStack {
-      HStack(spacing: gap) {
-        ForEach(widths.indices, id: \.self) { CardBack().frame(width: widths[$0]) }
+      HStack(spacing: layout.gap) {
+        ForEach(cards, id: \.self) { _ in CardBack().frame(width: layout.card.width) }
       }
-      // Right-aligned, so each pair stays on its card. Kerning also follows
-      // the last digit, hence one spacing less on that side. Never add
+      // Right-aligned, so each pair stays on its card. Never add
       // `fixedSize()`: a timer text then draws nothing.
-      CardTime(state: state, pad: tenPad ? 36000 : hours == 0 ? 3600 : 0, over: over)
-        .font(Palette.digits(size: size))
+      CardTime(state: state, layout: layout, now: now)
+        .font(Palette.digits(size: layout.size))
         .monospacedDigit()
-        .kerning(spacing)
+        .kerning(layout.spacing)
         .lineLimit(1)
         .multilineTextAlignment(.trailing)
-        .frame(width: width + Self.overflow, alignment: .trailing)
-        .padding(.trailing, margin - spacing)
-        .frame(width: width, alignment: .trailing)
-        .offset(x: noSeconds ? -Self.dashShift : 0, y: -size * Self.lift)
+        .frame(width: layout.width + CardLayout.overflow, alignment: .trailing)
+        .padding(.trailing, layout.trailing)
+        .frame(width: layout.width, alignment: .trailing)
+        .offset(x: layout.shift, y: lift)
         .mask {
-          HStack(spacing: gap) {
-            ForEach(widths.indices, id: \.self) { index in
+          HStack(spacing: layout.gap) {
+            ForEach(cards, id: \.self) { index in
               Rectangle()
-                .padding(.trailing, trim)
-                .padding(.leading, tenPad && index == 0 ? tens : trim)
-                .frame(width: widths[index])
-                .opacity(noSeconds && index == widths.count - 1 ? 0 : 1)
+                .padding(.trailing, layout.trim)
+                .padding(.leading, layout.maskLeading(card: index))
+                .frame(width: layout.card.width)
+                .opacity(layout.isHidden(card: index) ? 0 : 1)
             }
           }
         }
@@ -339,22 +236,22 @@ private struct FlipTime: View {
       // is drawn here, so every card holds two digits.
       // ponytail: chosen when the view is built; a countdown that drops from
       // ten hours to nine shows ` 9` until the next update.
-      if hours > 0 && hours < 10 {
+      if layout.leadingZero {
         Text(verbatim: "0")
-          .font(Palette.digits(size: size))
+          .font(Palette.digits(size: layout.size))
           .foregroundColor(state.mode == .paused ? Palette.secondary : Palette.digit)
-          .frame(width: digit)
-          .padding(.leading, margin)
-          .frame(width: width, alignment: .leading)
+          .frame(width: layout.digit)
+          .padding(.leading, layout.margin)
+          .frame(width: layout.width, alignment: .leading)
           // Not part of the timer text, so `--` never moves it.
-          .offset(y: -size * Self.lift)
+          .offset(y: lift)
           .accessibilityHidden(true)
       }
-      HStack(spacing: gap) {
-        ForEach(widths.indices, id: \.self) { CardFront().frame(width: widths[$0]) }
+      HStack(spacing: layout.gap) {
+        ForEach(cards, id: \.self) { _ in CardFront().frame(width: layout.card.width) }
       }
     }
-    .frame(width: width, height: card.height)
+    .frame(width: layout.width, height: layout.card.height)
     // Time reads left to right in every language; a mirrored layout would
     // put the digits on the wrong cards.
     .environment(\.layoutDirection, .leftToRight)
@@ -409,20 +306,10 @@ private struct ActionButton: View {
   let action: RunningActivityAttributes.ContentState.Action
   let primary: Bool
 
-  private var symbol: String {
-    switch action.id {
-    case "pause": return "pause.fill"
-    case "resume": return "play.fill"
-    case "reset": return "arrow.counterclockwise"
-    case "lap": return "flag.fill"
-    default: return "circle.fill"
-    }
-  }
-
   var body: some View {
     if let url = RunningActivityAttributes.url(id: activity, action: action.id) {
       Link(destination: url) {
-        Image(systemName: symbol)
+        Image(systemName: action.symbol)
           .font(.system(size: 17, weight: .semibold))
           .foregroundColor(primary ? .black : .white)
           .frame(maxWidth: primary ? .infinity : 44)

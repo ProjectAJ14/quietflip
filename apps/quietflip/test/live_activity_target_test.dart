@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   String read(String path) => File(path).readAsStringSync();
   const extension = 'ios/QuietflipActivity';
-  const shared =
-      'plugins/live_activity/ios/live_activity/Sources/live_activity/'
-      'RunningActivityAttributes.swift';
+  const plugin =
+      'plugins/live_activity/ios/live_activity/Sources/live_activity';
+  const shared = '$plugin/RunningActivityAttributes.swift';
+  // What the views show is decided in this file, which has XCTest cases.
+  const layout = '$plugin/RunningActivityLayout.swift';
 
   test('the app allows Live Activities and owns the scheme their buttons '
       'open', () {
@@ -44,7 +46,7 @@ void main() {
   });
 
   test('the extension is in the project: its own id, the plugin\'s data type '
-      'by reference, embedded before Thin Binary', () {
+      'and layout by reference, embedded before Thin Binary', () {
     final project = read('ios/Runner.xcodeproj/project.pbxproj');
     expect(
       project,
@@ -52,11 +54,18 @@ void main() {
         'PRODUCT_BUNDLE_IDENTIFIER = live.iajaykumar.quietflip.activity;',
       ),
     );
-    expect(project, contains('path = ../../../../$shared;'));
-    expect(
-      Directory(extension).listSync().map((f) => f.uri.pathSegments.last),
-      isNot(contains('RunningActivityAttributes.swift')),
-    );
+    final copies = Directory(
+      extension,
+    ).listSync().map((f) => f.uri.pathSegments.last);
+    final sources = RegExp(
+      r'/\* Sources \*/ = \{[^}]*?files = \(([^)]*QuietflipActivity\.swift[^)]*)\)',
+    ).firstMatch(project)!.group(1)!;
+    for (final file in [shared, layout]) {
+      final name = file.split('/').last;
+      expect(project, contains('path = ../../../../$file;'));
+      expect(sources, contains('$name in Sources'));
+      expect(copies, isNot(contains(name)));
+    }
     final phases = RegExp(
       r'buildPhases = \(([^)]*Thin Binary[^)]*)\)',
     ).firstMatch(project)!.group(1)!;
@@ -64,5 +73,25 @@ void main() {
       phases.indexOf('Embed Foundation Extensions'),
       inInclusiveRange(0, phases.indexOf('Thin Binary')),
     );
+    expect(
+      read('ios/add_activity_target.rb'),
+      contains(r'#{plugin}/RunningActivityLayout.swift'),
+    );
+  });
+
+  test('the layout file has nothing the tests cannot run: no UI framework, '
+      'no clock', () {
+    final source = read('../../$layout');
+    final imports = RegExp(
+      r'^import (\w+)',
+      multiLine: true,
+    ).allMatches(source).map((m) => m.group(1));
+    expect(imports, unorderedEquals(['CoreGraphics', 'Foundation']));
+    expect(source, isNot(contains('Date()')));
+    expect(source, isNot(contains('SinceNow')));
+    // The views read it instead of deciding again.
+    final views = read('$extension/QuietflipActivity.swift');
+    expect(views, contains('CardLayout(state: state, now: now'));
+    expect(views, isNot(contains('switch action.id')));
   });
 }

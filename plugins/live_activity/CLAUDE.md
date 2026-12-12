@@ -27,8 +27,9 @@ the same change as the code it describes.
 |---|---|
 | `lib/src/live_activities.dart` | Contract, content, exception |
 | `lib/src/channel_live_activities.dart` | The channel: name, argument map and error conversion, all private |
-| `ios/live_activity/Sources/live_activity/LiveActivityPlugin.swift` | ActivityKit calls and the button URLs |
+| `ios/live_activity/Sources/live_activity/LiveActivityPlugin.swift` | ActivityKit calls, reading a `show` call's arguments (`state(_:)`) and the button URLs (`press(from:)`) |
 | `ios/live_activity/Sources/live_activity/RunningActivityAttributes.swift` | The activity's data (`ActivityAttributes`) and the button URL format; **also compiled into the app's widget extension**, which references this file by path |
+| `ios/live_activity/Sources/live_activity/RunningActivityLayout.swift` | Everything the Live Activity decides, as plain values: the hours shown, whether a countdown is over, the buttons drawn and their symbols, the stale date, the timer text's interval, and `CardLayout` (cards, sizes, letter spacing, mask, the drawn `0`). Foundation and CoreGraphics only, and every function takes `now`, so XCTest runs it; **also compiled into the app's widget extension**, whose views only read it |
 | `ios/live_activity/Package.swift`, `ios/live_activity.podspec` | Swift Package Manager (what the app uses) and the CocoaPods fallback |
 | `android/src/main/kotlin/.../ActivityPlan.kt` | `plan(args, nowMs, buttonIds)`: everything one `show` decides (end instead, cards, zero, paused text, spoken time, buttons, timeout, notification id, Chronometer offset, delay to the next redraw). No Android import, so JUnit runs it |
 | `android/src/main/kotlin/.../ActivityNotification.kt` | `ActivityNotification` (an `object` that needs only a `Context`): posts the plan (channel, `RemoteViews`, button intents), keeps each id's arguments, schedules the redraw. `RedrawReceiver`: the alarm's target |
@@ -160,7 +161,14 @@ by the feature).
   extension compiles it too. Changing a field changes what both sides
   encode; change the plugin's decoding and the widget's views in the same
   change.
-- Never duplicate that file into the app. One file, two targets.
+- `RunningActivityLayout.swift` is compiled into the extension the same
+  way, and is what the XCTest suite tests. Keep it to Foundation and
+  CoreGraphics (no SwiftUI, UIKit or Flutter) and never read the clock in
+  it (`Date()`, `timeIntervalSinceNow`): take `now`. A new condition or
+  piece of arithmetic for the views goes there with a test, not into
+  `QuietflipActivity.swift`. The app's `live_activity_target_test.dart`
+  checks its imports and that it has no `Date()`.
+- Never duplicate either file into the app. One file, two targets.
 - The app must use the UIScene lifecycle (it does): URL opens are not read
   from the application delegate.
 
@@ -170,9 +178,13 @@ by the feature).
   in `ChannelLiveActivities.show` and `LiveActivityPlugin.state`, a
   parameter on `LiveActivityContent`, the view in the app's
   `QuietflipActivity.swift`; assert the key in
-  `test/channel_live_activities_test.dart`.
+  `test/channel_live_activities_test.dart` and the decoding in the app's
+  `ios/RunnerTests/RunnerTests.swift`.
+- **Change what the iOS activity decides** (cards, padding, digit
+  positions, buttons, stale date): `RunningActivityLayout.swift` and its
+  cases in the app's `ios/RunnerTests/RunnerTests.swift`.
 - **Add a button:** pass another `buttons` id and give it an icon in
-  `ActionButton.symbol` in the app's extension (iOS) and in `icons` in
+  `Action.symbol` in `RunningActivityLayout.swift` (iOS) and in `icons` in
   `ActivityNotification.kt` with a vector drawable (Android); add the id to
   the list in `test/android_layout_test.dart`, which checks both.
 - **Change what a `show` decides on Android** (cards, rounding, buttons,
@@ -192,7 +204,7 @@ cancel and listen again, a failing platform as a stream error), and
 notification may hold, every id and drawable any Kotlin file names, the
 accessibility attributes, the receiver declared and not exported, and an
 icon for each button id (`pause`, `resume`, `reset`, `lap`) in the Kotlin
-`icons` map and in the iOS `ActionButton.symbol` switch.
+`icons` map and in the iOS `Action.symbol` switch.
 `dart run melos run coverage` must stay 100%.
 
 `cd apps/quietflip/android && ./gradlew :live_activity:testDebugUnitTest`:
@@ -204,9 +216,38 @@ in git: `flutter build apk --config-only` (or any Android build) in
 of `quality.yml`. They are not part of the coverage gate; keep every line
 of `ActivityPlan.kt` tested by hand.
 
-Posting the notification, the alarm, the receiver, the presses and the
-Swift side have no unit tests; they are checked by building the app
-(`flutter build ios`, `flutter build apk`) and on a device.
+`cd apps/quietflip/ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:RunnerTests -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO`
+(any installed iPhone simulator; `flutter build ios --config-only --simulator --debug`
+in `apps/quietflip` first on a fresh checkout): the XCTest cases of the
+Swift side, 28 of them in the app's `ios/RunnerTests/RunnerTests.swift`.
+They live in the app's test target because the plugin's own
+`Package.swift` cannot be built alone (its `../FlutterFramework`
+dependency exists only in the package Flutter generates inside the app),
+while the app's build already compiles the plugin's module for the
+simulator; the tests reach it with `@testable import live_activity` and
+the project file needed no change. Covered: every line of
+`RunningActivityLayout.swift` (hours and card count on both sides of
+1:00:00 and 10:00:00 in each mode, a countdown over at its end and up to
+5 s early when stale, a stale count up showing an hour, the text's padding
+and fixed text, the dimmed lock screen's missing seconds, the drawn `0`,
+the buttons, the clock text, the symbols, the stale date, and the
+geometry: each pair of digits centred on its card and clear of the mask's
+trim, each colon centred on the strip the mask hides, the drawn `0` where
+a first digit would be, the mask's cut between the hours card's digits),
+`LiveActivityPlugin.state(_:)` per mode with each field missing, and the
+button URL there and back with other URLs refused. CI runs them in the
+`iOS unit tests` job of `quality.yml`. They are not part of the coverage
+gate; keep every line of `RunningActivityLayout.swift` tested by hand
+(add `-enableCodeCoverage YES -resultBundlePath <dir>.xcresult` and read
+`xcrun xccov view --report <dir>.xcresult`).
+
+Still without unit tests: on iOS the rendered views (what
+`QuietflipActivity.swift` draws from those values, the font's real glyph
+widths, the system's own timer text) and the ActivityKit and scene calls
+in `LiveActivityPlugin.swift` (`handle`, `show`, `consume`); on Android
+posting the notification, the alarm, the receiver and the presses. They
+are checked by building the app (`flutter build ios`, `flutter build apk`)
+and on a device.
 
 ## Gotchas
 

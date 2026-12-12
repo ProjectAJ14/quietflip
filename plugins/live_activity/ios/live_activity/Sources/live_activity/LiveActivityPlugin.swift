@@ -70,8 +70,10 @@ public class LiveActivityPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleD
   private static let unsupported = FlutterError(
     code: "unsupported", message: "Live Activities need iOS 16.2", details: nil)
 
+  /// What a `show` call's arguments describe; nil when a field the mode
+  /// needs is missing.
   @available(iOS 16.2, *)
-  private static func state(_ arguments: [String: Any]) -> RunningActivityAttributes.ContentState? {
+  static func state(_ arguments: [String: Any]) -> RunningActivityAttributes.ContentState? {
     func date(_ key: String) -> Date? {
       (arguments[key] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
     }
@@ -101,16 +103,8 @@ public class LiveActivityPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleD
   @available(iOS 16.2, *)
   @MainActor
   private static func show(id: String, state: RunningActivityAttributes.ContentState) async throws {
-    // The system redraws a stale activity: at the end of a countdown (the
-    // widget then shows zeros and drops the buttons), and when a count up
-    // reaches an hour (the widget then adds its hours card).
-    let stale: Date?
-    switch state.mode {
-    case .countdown: stale = state.endsAt
-    case .countUp: stale = state.startedAt.map { $0.addingTimeInterval(3600) }.flatMap { $0 > Date() ? $0 : nil }
-    case .paused: stale = nil
-    }
-    let content = ActivityContent(state: state, staleDate: stale)
+    // The system redraws a stale activity.
+    let content = ActivityContent(state: state, staleDate: state.staleDate(now: Date()))
     // Activities outlive the app, so the system's list is the only record.
     let running = Activity<RunningActivityAttributes>.activities.filter {
       $0.attributes.id == id && $0.activityState != .ended && $0.activityState != .dismissed
@@ -138,7 +132,7 @@ public class LiveActivityPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleD
   }
 
   /// The press a button's URL stands for; nil for any other URL.
-  private static func press(from url: URL) -> [String: String]? {
+  static func press(from url: URL) -> [String: String]? {
     guard #available(iOS 16.1, *), url.scheme == RunningActivityAttributes.urlScheme,
       let id = url.host, let action = url.pathComponents.last(where: { $0 != "/" })
     else { return nil }

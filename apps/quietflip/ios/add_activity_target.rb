@@ -23,11 +23,14 @@ project.frameworks_group['iOS']&.remove_from_project
 group = project.main_group.new_group(NAME, NAME)
 config = group.new_file('Config.xcconfig')
 group.new_file('Info.plist')
-# The activity's data type is the plugin's own file and the digit font is the
-# design system's: referenced where they live, never copied.
+# The activity's data type and its layout decisions are the plugin's own
+# files and the digit font is the design system's: referenced where they
+# live, never copied.
+plugin = '../../../../plugins/live_activity/ios/live_activity/Sources/live_activity'
 sources = [
   group.new_file('QuietflipActivity.swift'),
-  group.new_file('../../../../plugins/live_activity/ios/live_activity/Sources/live_activity/RunningActivityAttributes.swift'),
+  group.new_file("#{plugin}/RunningActivityAttributes.swift"),
+  group.new_file("#{plugin}/RunningActivityLayout.swift"),
 ]
 font = group.new_file('../../../../packages/design_system/assets/google_fonts/BarlowCondensed-Bold.ttf')
 target.add_file_references(sources)

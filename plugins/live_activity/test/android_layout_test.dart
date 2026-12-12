@@ -222,9 +222,8 @@ void main() {
       r'val icons = mapOf\((.*?)\n    \)',
       dotAll: true,
     ).firstMatch(kotlin)![1]!;
-    // Read only: the widget extension belongs to the app.
     final swift = File(
-      '../../apps/quietflip/ios/QuietflipActivity/QuietflipActivity.swift',
+      'ios/live_activity/Sources/live_activity/RunningActivityLayout.swift',
     ).readAsStringSync();
     final symbol = RegExp(
       r'var symbol: String \{(.*?)\n  \}',
