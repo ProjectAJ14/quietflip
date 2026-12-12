@@ -121,7 +121,7 @@ jobs:
           udid=$(xcrun simctl list devices available --json | jq -r '
             [.devices | to_entries[]
               | select(.key | test("SimRuntime\\.iOS-"))
-              | {version: (.key | split("iOS-")[1] | split("-") | map(tonumber)),
+              | {version: [.key | scan("[0-9]+") | tonumber],
                  phones: [.value[] | select(.name | startswith("iPhone"))]}
               | select(.phones | length > 0)]
             | sort_by(.version) | last | .phones[0].udid // empty')
