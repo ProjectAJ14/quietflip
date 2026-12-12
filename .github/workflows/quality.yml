@@ -69,6 +69,31 @@ jobs:
           path: apps/quietflip/build/web
           retention-days: 1
 
+  # The JUnit tests of the live_activity plugin's Kotlin (what its
+  # notification shows and when it is drawn again). They need no emulator
+  # and no APK: `--config-only` writes the Gradle wrapper and
+  # local.properties, which are not in git.
+  android:
+    name: Android unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The JDK the Release workflow's Android job builds with.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          cache: true
+      - run: dart pub get
+      - run: flutter build apk --config-only
+        working-directory: apps/quietflip
+      - run: ./gradlew :live_activity:testDebugUnitTest
+        working-directory: apps/quietflip/android
+
   # Ships the Web build job's output to a preview channel once every check
   # passes (link commented on the PR, expires after 7 days). The live site
   # at https://quietflip.web.app is deployed only by the Release workflow.

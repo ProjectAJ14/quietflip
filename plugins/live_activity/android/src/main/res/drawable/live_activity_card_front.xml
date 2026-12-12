@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lies over the digits: the fold, and a hinge pin at each end. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="52dp"
+    android:height="56dp"
+    android:viewportWidth="52"
+    android:viewportHeight="56">
+    <path android:fillColor="#000000" android:pathData="M0,27H52V28.4H0Z" />
+    <path android:fillColor="#2C2C2E" android:pathData="M0,28.4H52V29H0Z" />
+    <path android:fillColor="#000000" android:pathData="M0,24H3V32H0ZM49,24H52V32H49Z" />
+    <path
+        android:fillColor="#8E8E93"
+        android:pathData="M0.5,25.5A1,1 0,0 1,2.5 25.5V30.5A1,1 0,0 1,0.5 30.5ZM49.5,25.5A1,1 0,0 1,51.5 25.5V30.5A1,1 0,0 1,49.5 30.5Z" />
+</vector>

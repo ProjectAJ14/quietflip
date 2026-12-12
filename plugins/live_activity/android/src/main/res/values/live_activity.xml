@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The running-activity notification's colours and the digits' type.
+     The same values as the iOS card (QuietflipActivity.swift, Palette). -->
+<resources>
+    <color name="live_activity_ground">#000000</color>
+    <color name="live_activity_digit">#F5F5F5</color>
+    <color name="live_activity_secondary">#A1A1A1</color>
+    <color name="live_activity_button">#1C1C1E</color>
+
+    <!-- Each card shows the whole running time ("09:03", "1:09:03")
+         through a window one pair of digits wide, so the colons are cut
+         off. The system's bold condensed face (Roboto Condensed Bold on
+         stock Android; a notification cannot load a font from the app, so
+         the app's Barlow Condensed is not available here): a digit is
+         0.513 em wide, the colon 0.245 em (measured on screen).
+
+           pair   = 2 * digit + spacing
+           window = pair + 2 * slack           (slack: 0.75 / 0.5 dp)
+           group  = colon + 2 * digit + 3 * spacing   (one pair to the next)
+           shiftN = slack - N * group          (N pairs from the right end)
+
+         The text is right-aligned in each window and moved right by N
+         groups (a negative right margin): seconds N = 0, minutes 1, hours
+         2. Android puts half the spacing on each side of a glyph but not
+         at the ends of a line (seen on Android 16). The line box centres
+         lower than the digits: paddingBottom = 0.1 * size lifts them onto
+         the fold. Sizes are dp, never sp: a larger system font would push
+         the digits out of their windows. -->
+    <style name="LiveActivityDigits">
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/live_activity_digit</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+
+    <!-- Expanded: 52 x 56 dp cards, 40 dp digits, 1 dp apart. -->
+    <style name="LiveActivityDigits.Large">
+        <item name="android:textSize">40dp</item>
+        <item name="android:letterSpacing">0.025</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+    <dimen name="live_activity_window_large">43.5dp</dimen>
+    <dimen name="live_activity_shift0_large">0.75dp</dimen>
+    <dimen name="live_activity_shift1_large">-53.05dp</dimen>
+    <dimen name="live_activity_shift2_large">-106.85dp</dimen>
+
+    <!-- Collapsed: 34 x 36 dp cards, 26 dp digits, 0.65 dp apart. -->
+    <style name="LiveActivityDigits.Small">
+        <item name="android:textSize">26dp</item>
+        <item name="android:letterSpacing">0.025</item>
+        <item name="android:paddingBottom">2.6dp</item>
+    </style>
+    <dimen name="live_activity_window_small">28.3dp</dimen>
+    <dimen name="live_activity_shift0_small">0.5dp</dimen>
+    <dimen name="live_activity_shift1_small">-34.48dp</dimen>
+    <dimen name="live_activity_shift2_small">-69.46dp</dimen>
+</resources>

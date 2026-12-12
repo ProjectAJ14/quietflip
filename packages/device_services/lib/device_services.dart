@@ -1,5 +1,5 @@
 /// Platform adapters behind small contracts: full screen, screen wake,
-/// orientation lock, screen brightness, local alerts, sounds, key-value storage and opening web links.
+/// orientation lock, screen brightness, local alerts, running activity, sounds, key-value storage and opening web links.
 library;
 
 import 'package:audioplayers/audioplayers.dart';
@@ -15,6 +15,8 @@ import 'package:device_services/src/guarded.dart';
 import 'package:device_services/src/local_alerts/local_alerts_config.dart';
 import 'package:device_services/src/local_alerts/notification_local_alerts.dart';
 import 'package:device_services/src/orientation/system_orientation_lock.dart';
+import 'package:device_services/src/running_activity/live_running_activity.dart';
+import 'package:device_services/src/running_activity/no_running_activity.dart';
 import 'package:device_services/src/screen_wake/wakelock_screen_wake.dart';
 import 'package:device_services/src/sound/audio_sound_player.dart';
 import 'package:device_services/src/storage/preferences_key_value_store.dart';
@@ -24,6 +26,7 @@ import 'package:di/di.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:live_activity/live_activity.dart';
 import 'package:screen_brightness/screen_brightness.dart' as plugin;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
@@ -48,6 +51,7 @@ Future<void> init({
   WindowManager? windowManager,
   Future<void> Function({required bool enable}) wakelock = WakelockPlus.toggle,
   FlutterLocalNotificationsPlugin? notifications,
+  LiveActivities? liveActivities,
   SharedPreferencesAsync? preferences,
   AudioPlayer Function() audioPlayer = AudioPlayer.new,
   Future<void> Function(List<DeviceOrientation>) orientations =
@@ -109,6 +113,21 @@ Future<void> init({
       config: alerts,
     ),
   );
+  if (mobile) {
+    di.register<RunningActivity>(
+      LiveRunningActivity(
+        live:
+            liveActivities ??
+            ChannelLiveActivities(
+              channelId: alerts.activityChannelId,
+              channelName: alerts.activityChannelName,
+            ),
+        logger: logger,
+      ),
+    );
+  } else {
+    di.register<RunningActivity>(const NoRunningActivity());
+  }
   final sounds = AudioSoundPlayer(
     alarm: audioPlayer(),
     preview: audioPlayer(),

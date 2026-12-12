@@ -648,6 +648,7 @@ void main() {
         ..register<AnalyticsClient>(client)
         ..register<KeyValueStore>(store)
         ..register<LocalAlerts>(FakeAlerts())
+        ..register<RunningActivity>(FakeRunningActivity())
         ..register<SoundPlayer>(FakeSound())
         ..register<OrientationLock>(FakeOrientation())
         ..register<FullScreenController>(full);

@@ -36,6 +36,7 @@ export 'ui/components/account_page.dart' show AccountDeletion;
 Future<void> init({CloudSync? sync}) async {
   final logger = di.get<Logger>();
   final alerts = di.get<LocalAlerts>();
+  final activity = di.get<RunningActivity>();
   final analytics = ClockAnalytics(
     client: di.has<AnalyticsClient>() ? di.get<AnalyticsClient>() : null,
   );
@@ -57,16 +58,51 @@ Future<void> init({CloudSync? sync}) async {
     settings: () => settings.state,
     logger: logger,
     analytics: analytics,
+    activity: activity,
   );
   await countdown.load();
+  final stopwatch = StopwatchController(
+    stopwatch: Stopwatch(),
+    analytics: analytics,
+    activity: activity,
+    showActivity: () => settings.state.systemAlerts,
+  );
+  // A stopwatch reading does not survive a restart: remove the activity a
+  // past launch left behind.
+  unawaited(stopwatch.syncActivity());
+  // Buttons on the running activities. Listened to only now, so the button
+  // that opened the app acts on the restored countdown.
+  final actions = activity.actions.listen((pressed) {
+    switch (pressed) {
+      case (id: CountdownController.activityId, :final action):
+        unawaited(switch (action) {
+          RunningActivityAction.pause => countdown.pause(),
+          RunningActivityAction.resume => countdown.resume(),
+          RunningActivityAction.reset => countdown.reset(),
+          RunningActivityAction.lap => null,
+        });
+      case (id: StopwatchController.activityId, :final action):
+        switch (action) {
+          case RunningActivityAction.pause:
+            stopwatch.pause();
+          case RunningActivityAction.resume:
+            stopwatch.start();
+          case RunningActivityAction.reset:
+            stopwatch.reset();
+          case RunningActivityAction.lap:
+            stopwatch.lap();
+        }
+    }
+  });
   analytics.followFullScreen(di.get<FullScreenController>().active);
   if (sync != null) analytics.followSync(sync);
   // Switching System notifications mid-countdown schedules or cancels its
-  // alert. Ends when the settings controller closes.
-  settings.stream
-      .map((s) => s.systemAlerts)
-      .distinct()
-      .listen((_) => unawaited(countdown.syncAlert()));
+  // alert, and shows or ends both running activities. Ends when the
+  // settings controller closes.
+  settings.stream.map((s) => s.systemAlerts).distinct().listen((_) {
+    unawaited(countdown.syncAlert());
+    unawaited(stopwatch.syncActivity());
+  });
   // Apply the saved orientation now and on every change. Not awaited: launch
   // never waits on the platform. The lock logs and no-ops where unsupported
   // (web, desktop, iPad).
@@ -111,8 +147,11 @@ Future<void> init({CloudSync? sync}) async {
   di.register<SettingsController>(settings, dispose: _close);
   di.register<CountdownController>(countdown, dispose: _close);
   di.register<StopwatchController>(
-    StopwatchController(stopwatch: Stopwatch(), analytics: analytics),
-    dispose: _close,
+    stopwatch,
+    dispose: (s) {
+      unawaited(actions.cancel());
+      return s.close();
+    },
   );
   di.register<ClockController>(ClockController(), dispose: _close);
   logger.i('Flip clock module initialized');

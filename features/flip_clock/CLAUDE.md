@@ -18,7 +18,7 @@ Read the root `CLAUDE.md` and `features/CLAUDE.md` first. Load the
 
 | Symbol | Kind | Notes |
 |---|---|---|
-| `init({sync})` | function | Registers `ClockAnalytics` (over the registered `AnalyticsClient`, or a no-op without one), `SettingsRepository` and the controllers with `di`; with a `CloudSync` (`cloud_sync`; null when Firebase is off) also starts and registers `SettingsSync`. After `core.init()`, `device_services.init()` and `analytics.init()` (when Firebase is on) |
+| `init({sync})` | function | Wires the running activity (see Rules), registers `ClockAnalytics` (over the registered `AnalyticsClient`, or a no-op without one), `SettingsRepository` and the controllers with `di`; with a `CloudSync` (`cloud_sync`; null when Firebase is off) also starts and registers `SettingsSync`. After `core.init()`, `device_services.init()` and `analytics.init()` (when Firebase is on) |
 | `FlipClockRouter({sync, onSignIn, onSignOut, onDeleteAccount})` | `CoreRouter` | `home = '/clock'`, `settings = '/clock/settings'`, `timerSettings` (`?category=timers`: Settings opened on Timers; the island's tune icon), `accountSettings` (`?category=account`: the Account page; where sign-in returns), `routes`, `shortcutsFor(platform, shortestSide)` (Settings > Shortcuts groups: iOS/Android touch, plus keys from `tabletSide` 600; macOS/Windows/Linux keys only; the settings route passes `defaultTargetPlatform`, so a phone browser counts as touch, and `MediaQuery.sizeOf` through a `Builder`, so a resize re-picks). Callbacks take the route's `BuildContext`; `onDeleteAccount` returns an `AccountDeletion`. No `sync`: no Account card |
 | `AccountDeletion` | enum | `deleted`, `needsSignIn` (Firebase wants a recent sign-in; the app has signed out), `failed` |
 | `appearance()` | `ValueListenable<AppearanceMode>` | The chosen theme for `DesignSystemWrapper(mode:)`; Black by default, even when the OS is light |
@@ -66,13 +66,15 @@ lib/
                                            throttle repeating timers), persists each transition
                                            (and each rebase after the clock is set back;
                                            saveProgress() re-saves when the app is hidden),
-                                           LocalAlerts + SoundPlayer; syncAlert() on setting change;
+                                           LocalAlerts + SoundPlayer + RunningActivity;
+                                           syncAlert() on setting change;
                                            Pomodoro cycle (startPomodoro/startNextPhase),
                                            startPreset (cycle or plain start); toggle
                                            on idle starts settings' defaultTimer
   state/stopwatch_controller.dart          Cubit<StopwatchState>; injected Stopwatch, 100 ms ticker;
                                            lap() while running (splits newest first, in
-                                           memory only), reset clears laps
+                                           memory only), reset clears laps; RunningActivity
+                                           on each transition, syncActivity()
   state/clock_controller.dart              Cubit<DateTime>; ticks on each second boundary
   state/chrome_controller.dart             Cubit<Chrome> (design_system `ChromeState` + optional
                                            `IslandHud`); starts hidden, expanded -> dot after idle, -> hidden
@@ -196,6 +198,37 @@ lib/
   dismiss; `init()` also calls `syncAlert()` whenever System notifications is
   switched, so a running countdown gains or loses its alert; permission is
   requested only when the user turns on system notifications. Denied -> explain that the in-app alert still works.
+- Running activity (`device_services`' `RunningActivity`; an ongoing
+  notification drawn as flip cards on Android, a Live Activity on iOS
+  16.2+, nothing elsewhere):
+  shown only while System
+  notifications (`systemAlerts`) is on, updated on transitions, never per
+  tick. Only existing strings are used.
+
+  | Activity (`id`) | State | Shows |
+  |---|---|---|
+  | `countdown` (`CountdownController.activityId`) | running | `CountingDown(endsAt - duration, endsAt)`; title `presetSpoken(duration)` (`5 minute timer`) or `pomodoro_focus(round)` / `pomodoro_break(round)`; Pause, Reset |
+  | | paused | `Paused(time left, rounded up to the second)`; Resume, Reset |
+  | | idle, finished | ended |
+  | `stopwatch` (`StopwatchController.activityId`) | running | `CountingUp(now - reading)` (the reading is monotonic, so the start is derived at each transition); title `stopwatch`; detail the latest lap (`lap_label`); Lap, Pause |
+  | | paused, reading > 0 | `Paused(reading)`; Resume, Reset |
+  | | idle | ended |
+
+  The countdown's calls run in its effect queue right after the system
+  alert, under the same newest-transition-wins rule; `load()` shows a
+  restored running or paused countdown and ends one left behind when idle.
+  The stopwatch chains its updates (`syncActivity`, each reading the
+  stopwatch when it runs), so a quick start then reset cannot leave one
+  showing. `init()` ends a stale `stopwatch` activity at launch (the reading
+  does not survive a restart), calls `countdown.syncAlert()` and
+  `stopwatch.syncActivity()` whenever System notifications is switched (on:
+  show what is running or paused; off: end both), and maps
+  `RunningActivity.actions` to `pause` / `resume` / `reset` / `lap` (`start`
+  for the stopwatch's Resume) on the controller the id names. It listens
+  only after `countdown.load()`, so the button that opened the app acts on
+  the restored countdown; the subscription is cancelled with the
+  `StopwatchController` in `di.reset`. The controllers take the activity as
+  an optional constructor argument, like analytics.
 - Tick warm-up: while the tick sound (`flipSound`) is on, `init()` calls
   `SoundPlayer.warmTick` for the selected `tickSound` at start and on every
   distinct change of the pair (sound changed or switch turned on;
@@ -606,6 +639,8 @@ Rules:
 
 `flip_card_geometry_test.dart` checks every part against the icon at h = 608, pins flush and inside their notches with the stated clearance, the crack ending at the notches, the 80px threshold, half paths (axle, notches, corners, fillets) and empty sizes. `flip_display_test.dart` covers the digits centred on the axle in every face (real fonts, shrunk too), pins inside the card and the exact display width, the painters (crack, underside, lip, cavities, pins in order; none under 80px; dark crack on Mono and Paper; lit halves and the top rim; `shouldRepaint`) and the motion (`turnAt` push and fall, no bounce, flaps about the axle, shade, light and cast shadow, interrupts, reduced motion). `flip_card_probe.dart` reads a card's corner off its clip and finds halves by card colour.
 
+`running_activity_test.dart` covers the countdown's activity in every state (title, time, buttons and labels, Pomodoro titles, ticks never updating it, finishing, System notifications off / on / off, a slow start then reset never showing it, `load` for idle, running and paused), the stopwatch's (start, lap detail, pause, reset, ticks, a quick start then reset, the setting, no activity, the real clock default) and `init` (stale activities ended, every button on both controllers including a restored countdown, an unknown id, the setting switching both, the subscription cancelled on `di.reset`), against `FakeRunningActivity` in `fakes.dart`.
+
 `clock_analytics_test.dart` covers the user properties (defaults, every choice, Firebase length limits), the settle (one event per burst, nothing for a change undone, `close` flushing then ignoring), every kind of settings change, every countdown and stopwatch transition with ticks ignored, the permission answer, full screen and sync followers until `close`, no uid or email in anything logged, the no-client no-op, and the real controllers: `load` identifying, a cloud copy, a cloud or app change in the middle of a settling user change, a restored countdown not logged, and `init` wiring it all (`FakeAnalyticsClient` in `fakes.dart`).
 
 `screens_test.dart` "analytics:" checks that a finished timer's switch to the Pomodoro panel logs no `mode_changed`, while the Right key does.
@@ -705,6 +740,17 @@ widget tester's clock):
   short. Only the wave animates in the first case.
 - In the background the system notification plays the OS default sound,
   not the picked alarm.
+- A stopwatch does not survive the app being killed, but Android keeps its
+  notification (still counting) until the next launch ends it. A button on
+  that stale notification opens the app, which has already ended it and
+  holds an idle stopwatch: Resume starts it from zero; Lap, Pause and Reset
+  do nothing. A running
+  countdown's notification is removed by Android at the countdown's end
+  even when the app is dead.
+- `countdown_controller.dart` imports `presetSpoken` from
+  `ui/components/display_value.dart` for the plain timer's title: the one
+  state -> ui import, a pure function of `strings`. Move it beside the
+  controller rather than adding a second.
 
 - Customizer controls apply each edit to the current draft (a function of
   the draft), so two taps before a rebuild both stick.

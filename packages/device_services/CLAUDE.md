@@ -1,9 +1,10 @@
 # Quietflip: `packages/device_services`
 
 Platform adapters behind small contracts: full screen, screen wake,
-orientation lock, screen brightness, local (non-FCM) notifications, bundled sounds, key-value storage and opening web links. It knows nothing
+orientation lock, screen brightness, local (non-FCM) notifications, a running activity (something running, shown outside the app: an Android notification, an iOS Live Activity), bundled sounds, key-value storage and opening web links. It knows nothing
 about clocks or timers and holds no product copy: callers pass titles and
-bodies. Layer 2 (see `packages/CLAUDE.md`): depends on `core`, `di`.
+bodies. Layer 2 (see `packages/CLAUDE.md`): depends on `core`, `di` and the
+`live_activity` plugin (`plugins/live_activity`).
 
 Read the root `CLAUDE.md` and `packages/CLAUDE.md` first.
 
@@ -16,18 +17,19 @@ Read the root `CLAUDE.md` and `packages/CLAUDE.md` first.
 | `OrientationLock`, `ScreenOrientation` | contract: `bool supported`, `set(ScreenOrientation)`; enum `auto`, `landscape`, `portrait` | `SystemOrientationLock` over `SystemChrome.setPreferredOrientations` (auto = `[]`, landscape = left + right, portrait = up). Supported on Android and iPhone only; web, desktop and iPad (`device_info_plus` model `iPad`): `supported` false, `set` is a no-op, so the app hides the control |
 | `ScreenBrightness`, `ScreenBrightnessException` | contract: `bool supported`, `current()`, `set(double)`, `reset()`; exception `(operation, [cause])` | `PluginScreenBrightness` over `screen_brightness` app-scoped calls (`application`, `setApplicationScreenBrightness`, `resetApplicationScreenBrightness`; no permissions). Supported on Android and iOS only; elsewhere `current` is 1.0 and `set`/`reset` are no-ops. `set` clamps to 0..1. A failing call is logged and rethrown as `ScreenBrightnessException` so the caller can dim the app instead |
 | `LocalAlerts` | contract: `requestPermission()`, `schedule({id, at, title, body})`, `cancel(id)`, `showNow({title, body})` | `NotificationLocalAlerts`: `flutter_local_notifications` on every platform (web through its service-worker plugin), initialised lazily on first call so no prompt at startup. `zonedSchedule` in `tz.UTC`; Android `exactAllowWhileIdle` when `canScheduleExactNotifications`, else `inexactAllowWhileIdle`. Web: `schedule` is a no-op, `showNow` works while the tab is open |
+| `RunningActivity`, `RunningActivityState`, `RunningActivityTime` (sealed: `CountingDown(startedAt, endsAt)`, `CountingUp(startedAt)`, `Paused(at)`), `RunningActivityAction` (`pause`, `resume`, `reset`, `lap`) | contract: `show(RunningActivityState)`, `end(String id)`, `Stream<({String id, RunningActivityAction action})> actions`. A state is `id`, `title`, optional `detail`, one time mode and the ordered buttons, each `({action, label})` (the caller's localized label) | Android and iOS: `LiveRunningActivity` over the `live_activity` plugin's `LiveActivities`, which draws it: on iOS a Live Activity per id (lock screen and Dynamic Island), on Android an ongoing, silent notification per id drawn as flip cards, on the channel `LocalAlertsConfig.activityChannelId` / `activityChannelName` (`init` hands both to `ChannelLiveActivities`). The time moves by itself on both. `show` ends an already-ended countdown instead, logs and shows nothing where `isSupported()` is false (iOS before 16.2 or Live Activities turned off for the app; Android with notifications not allowed), never asks for permission, and passes the buttons as `(id: action.name, label)`; a press opens the app and arrives on `actions` (unknown button ids ignored, a plugin error logged and dropped). Nothing to dispose: `actions` is the plugin's stream, mapped. Every other platform: `NoRunningActivity` |
 | `SoundPlayer`, `TickSound`, `AlarmSound` | contract: `playTick(TickSound)`, `warmTick(TickSound)`, `playAlarm(AlarmSound)`, `stopAlarm()`, `previewAlarm(AlarmSound)`, `stopPreview()`; enums naming the bundled files (`.file`) | `AudioSoundPlayer` over `assets/sounds/` (table below), one shared `AudioCache`. Ticks: one `audioplayers` `AudioPool` per `TickSound` (`maxPlayers` 2), created on the first `playTick` or `warmTick` of that sound and kept, so a tick never reloads its file; `playTick` is `pool.start()`, run one after another, and switching to a different sound stops the last one first, so ticks never layer. `warmTick` loads the pool and plays nothing. A failed pool load is logged and dropped, so the next tick retries. The pool factory is constructor-injected (`AudioPool.createFromAsset` by default). Alarm: one `AudioPlayer`; loops until `stopAlarm` or 60 s, and a new `playAlarm` while one loops stops it first, so two never stack. Preview: a second `AudioPlayer` with the same loop and limit, so stopping a preview never touches the alarm. The real alarm wins: `playAlarm` stops a preview first, and `previewAlarm` is a no-op while the alarm loops. `dispose` releases both players and every pool |
 | `UrlOpener` | contract: `open(Uri)` -> `bool` | `LauncherUrlOpener` over `url_launcher` `launchUrl` in an external application (a new tab on web). A failure is logged and returns false; never throws. The app's Settings > About > Privacy opens `Defaults.privacyPolicyUrl` through it |
 | `KeyValueStore` | contract: `read`, `write`, `delete` | `shared_preferences` (`SharedPreferencesAsync`) |
-| `init({alerts})` | function | Registers every implementation with `di` (disposables via `dispose:`). The app passes `LocalAlertsConfig` (app name, Android channel name, Windows toast id); other named parameters exist only to inject fakes in tests |
-| `LocalAlertsConfig` | config | Notification identity; defaults are generic, not product copy |
+| `init({alerts})` | function | Registers every implementation with `di` (disposables via `dispose:`; `liveActivities` injects the plugin on Android and iOS). The app passes `LocalAlertsConfig` (app name, Android channel name, Windows toast id); other named parameters exist only to inject fakes in tests |
+| `LocalAlertsConfig` | config | Notification identity (app name, the alert channel, the running-activity channel, Windows toast id); defaults are generic, not product copy |
 
 ## Layout
 
 | Path | Responsibility |
 |---|---|
 | `lib/device_services.dart` | Barrel + `init()` |
-| `lib/src/contracts/` | The eight `abstract interface class` contracts + `index.dart` |
+| `lib/src/contracts/` | The nine `abstract interface class` contracts + `index.dart` |
 | `lib/src/<role>/` | One folder per implementation (web variants via conditional imports) |
 | `assets/sounds/` | Bundled sounds; load with `AssetSource` under `packages/device_services/...` |
 
@@ -82,7 +84,8 @@ at 0.57.
 ## Tests
 
 `dart run melos exec --scope=device_services -- flutter test`. Test each
-implementation against a fake SDK: success, unsupported platform, denied
+implementation against a fake SDK (`LiveRunningActivity` against a fake
+`LiveActivities`, `test/live_running_activity_test.dart`): success, unsupported platform, denied
 permission, SDK throwing (logged, not rethrown; `ScreenBrightness` logged
 and rethrown typed, see `test/brightness_test.dart`). `dart run melos run coverage`
 must stay 100%.
@@ -112,3 +115,12 @@ must stay 100%.
 - `flutter_local_notifications` needs app-side platform config (Android
   receivers, permissions, core library desugaring; iOS notification delegate).
   That lives in `apps/quietflip`, not here.
+- A button that opens the app when its process was dead is delivered by
+  the plugin's first `listen`, to the first `actions` listener, so listen
+  only when the app is ready to act on it.
+- The running activity's look is not here. iOS: SwiftUI in the app's widget
+  extension (`apps/quietflip/ios/QuietflipActivity`), which the app must
+  ship for anything to show. Android: notification layouts inside the
+  `live_activity` plugin (`plugins/live_activity/android`).
+- iOS starts a Live Activity only while the app is in the foreground; a
+  first `show` from the background is logged and shows nothing.

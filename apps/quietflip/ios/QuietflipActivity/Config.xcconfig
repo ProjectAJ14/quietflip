@@ -1,0 +1,4 @@
+// The app's version and build number (FLUTTER_BUILD_NAME, FLUTTER_BUILD_NUMBER),
+// which Info.plist reads: App Store Connect rejects an extension whose
+// version differs from its app's.
+#include "../Flutter/Generated.xcconfig"

@@ -45,10 +45,12 @@ lib/
 ## Rules
 
 - `device_services.init(alerts: LocalAlertsConfig(appName, channelName,
+  activityChannelName (the running timer / stopwatch notification's Android
+  channel, named `strings.clock.settings_timers`),
   windowsAppUserModelId: 'live.iajaykumar.quietflip', windowsGuid))` runs
   after `core.init()` and never depends on Firebase; `flip_clock.init()` runs
-  after it (it reads `Logger`, `KeyValueStore`, `LocalAlerts`, `SoundPlayer`
-  from `di`). Neither is behind `firebaseReady`.
+  after it (it reads `Logger`, `KeyValueStore`, `LocalAlerts`, `RunningActivity`,
+  `SoundPlayer` from `di`). Neither is behind `firebaseReady`.
 - `cloud_sync.init()` runs after `device_services.init()` (it needs
   `KeyValueStore`), behind `firebaseReady`; `flip_clock.init(sync:)` gets
   `di.get<CloudSync>()` when registered, else null (no Account card).
@@ -150,6 +152,35 @@ message naming what is missing; debug builds and `flutter run` are unaffected
 - **Local:** create the key once with `keytool -genkey -v -keystore "$HOME/Documents/My Apps/QuietFlip/upload-keystore.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias upload`, keep the keystore in `~/Documents/My Apps/QuietFlip/` (iCloud-synced, outside the repo, so every machine has it), and write `key.properties` there with `storeFile` (a name relative to that folder, or absolute), `storePassword`, `keyAlias`, `keyPassword`.
 - **Another machine without that folder (or CI):** set the environment variables `ANDROID_KEYSTORE_FILE` (path of the decoded keystore), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; store the keystore base64-encoded as a secret and decode it in the job. Never commit a keystore or `key.properties`.
 - **Check the result:** `keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab` (or `apksigner verify --print-certs` for an APK) must show your upload certificate, not `CN=Android Debug`.
+
+## iOS Live Activity (`ios/QuietflipActivity`)
+
+The running timer or stopwatch on the lock screen and in the Dynamic Island
+(iOS 16.2+). `features/flip_clock` describes it through `device_services`'
+`RunningActivity`; on iOS that is the `live_activity` plugin, which starts,
+updates and ends the activity. The views must be compiled into a widget
+extension, so they live here.
+
+| Piece | Where | Notes |
+|---|---|---|
+| Target `QuietflipActivity` | `ios/Runner.xcodeproj` | Widget extension, bundle id `live.iajaykumar.quietflip.activity`, team `QAL4T5U87S`, automatic signing, iOS 16.2, no entitlements, no App Group. Embedded in Runner by the "Embed Foundation Extensions" phase, which must stay before Flutter's "Thin Binary" phase (after it, Xcode reports a dependency cycle) |
+| `QuietflipActivity.swift` | `ios/QuietflipActivity/` | The lock-screen card and the Dynamic Island (compact, minimal, expanded) in SwiftUI. Colours and sizes are literals there (the design system is Dart): black ground, 76x80 flip cards for minutes and seconds with an hours card before them from an hour (with it everything is drawn at 0.85 so the buttons still fit; the system prints hours under ten as one digit, so the view draws the `0` before it itself, picked when the view is built), Barlow Condensed Bold digits, no colons. The time is one `Text(timerInterval:)` over the cards (`CardTime`); its letter spacing is computed from the font's digit and colon widths so each pair of digits lands on its card and each colon in a gap, and a mask the shape of the cards hides the colons. The system pads the minutes (`09`) only when the text has an hours field, so under an hour the running time is shown one hour off (`1:09:03`) and the mask hides the `1:`; a countdown that is over is drawn as zeros (the activity goes stale at its end, which rebuilds the view; without that rebuild the shifted text would keep counting). A countdown from an hour up would lose its hours field on the way down and nothing rebuilds the view at that moment (a stale date at the hour was tried: the lock screen did not redraw), so it is shown ten hours off (`11:00:25`, later `10:59:59`): the text keeps one shape to its end, the mask hides the first digit and the drawn `0` stands there, so its last hour reads `00 59 59` on three cards (the app's longest timer is under two hours). A finished countdown has no buttons. The cards are laid out left to right in every language, and VoiceOver gets the true time (`accessibilityRepresentation`), not the shifted text. On the dimmed always-on lock screen (`isLuminanceReduced`) the system prints a running time's seconds as `--`, so the seconds card is left empty there (`dashShift` re-centres the timer text, the dashes being narrower than digits; the drawn `0` is not part of that text and is never shifted). Never put `fixedSize()` on that text: it then draws nothing. iOS 18's `Text(.currentDate, format: .timer(...))` with `numericText` was tried for rolling digits and showed no roll in a Live Activity. The expanded island is at most 160 pt high: its title goes under the camera (`belowIfTooWide`) and it has no progress bar; the lock-screen card has one |
+| `RunningActivityAttributes.swift` | `plugins/live_activity/ios/...` | The activity's data and button URL format. The target compiles the plugin's file by reference; never copy it here |
+| `BarlowCondensed-Bold.ttf` | `packages/design_system/assets/google_fonts/` | Referenced by the target as a resource and named in the extension's `UIAppFonts` |
+| `Info.plist`, `Config.xcconfig` | `ios/QuietflipActivity/` | **Version follows the app:** the plist's `CFBundleShortVersionString` / `CFBundleVersion` are `$(FLUTTER_BUILD_NAME)` / `$(FLUTTER_BUILD_NUMBER)`, which `Config.xcconfig` (the target's base configuration in Debug, Release and Profile) brings in from `Flutter/Generated.xcconfig`, the file `flutter build --build-name --build-number` writes. App Store Connect rejects an extension whose version differs from the app's. Check: `PlistBuddy -c "Print :CFBundleVersion"` on `Runner.app/Info.plist` and `Runner.app/PlugIns/QuietflipActivity.appex/Info.plist` |
+| `ios/Runner/Info.plist` | | `NSSupportsLiveActivities` = `true`, and the URL scheme `quietflip-activity` (the same string as `RunningActivityAttributes.urlScheme`) |
+| `add_activity_target.rb` | `ios/` | How the target was added (the `xcodeproj` gem, 1.27.0; never hand-edit `project.pbxproj`). To regenerate: restore `project.pbxproj` from before the target, then `ruby ios/add_activity_target.rb`. It refuses to run when the target exists |
+
+Buttons open the app and act there: each is a `Link` to
+`quietflip-activity://<activity id>/<button id>`, which the plugin consumes
+(so it never reaches the router) and reports to `flip_clock`. A tap anywhere
+else on the card just opens the app. The Runner's `SceneDelegate` must stay
+a `FlutterSceneDelegate`: plugins get URL opens through it.
+
+To change the look, edit `QuietflipActivity.swift` and run the app on an
+iPhone simulator or device (start a timer with Settings > Sound & alerts >
+System notifications on, then lock the screen); `flutter test` cannot
+render it. `test/live_activity_target_test.dart` pins the wiring.
 
 ## Store listing text (`STORE_LISTING.md`)
 
@@ -266,7 +297,7 @@ Gotchas:
 
 | File | Covers |
 |---|---|
-| `clock_support.dart` | `useInMemoryStorage()` (in-memory SharedPreferences, silent audio channels) and `initClock()`; every other plugin channel stays missing, proving the clock boots when those services are unavailable |
+| `clock_support.dart` | `useInMemoryStorage()` (in-memory SharedPreferences, silent audio, device-info and Live Activity channels) and `initClock()`; every other plugin channel stays missing, proving the clock boots when those services are unavailable |
 | `app_test.dart` | `App` with an injected router follows `appearance` (Black -> Light); real routes boot without Firebase on the clock, `/home` redirects to it, dashboard still reachable by URL, tab switch, `/error`; `AppRouter.signOut` unregisters the device (success and failure) before signing out; the Arabic font fallback is in the theme only while the app is in Arabic (on, then off again at runtime); Settings > Account sign-out (stays, failure kept signed in) and delete (deleted, recent login -> signed out + `needsSignIn`, other failures -> `failed`) |
 | `firebase_options_test.dart` | every configured platform resolves project `quietflip`; Linux and others throw `UnsupportedError` |
 | `entrypoint_test.dart` | real `main()` with Firebase off (`defaultFirebaseOptions` throws like the placeholder): `NetworkClient`, device services and `GoRouter` registered, launches on the clock in Black with the OS light, no `CloudSync` and no Account card in Settings, `/home` redirect, unknown route, error route |
@@ -276,6 +307,7 @@ Gotchas:
 | `app_identity_test.dart` | Android, iOS, macOS and the Windows toast id all carry `live.iajaykumar.quietflip`; none still says `io.nonstop` |
 | `android_release_signing_test.dart` | the Gradle release config never uses the debug key, fails release tasks without credentials, reads the private folder or `ANDROID_*` env vars, and `android/.gitignore` keeps keystores and `key.properties` out of git |
 | `exact_alarm_permission_test.dart` | the Android manifest requests `SCHEDULE_EXACT_ALARM` on every version and never `USE_EXACT_ALARM` |
+| `live_activity_target_test.dart` | the app allows Live Activities and declares the plugin's button URL scheme; the widget extension's version and build number come from Flutter's generated config; the target has its own bundle id, compiles the plugin's attributes file by reference (no copy) and is embedded before Thin Binary |
 | `export_compliance_test.dart` | iOS and macOS `Info.plist` declare `ITSAppUsesNonExemptEncryption` = `false` |
 | `delete_account_page_test.dart` | `web/delete-account/index.html` (the Play Console data-deletion URL): names QuietFlip, one support email used by every `mailto:`, the in-app path matches the real `Settings`/`Account`/`Delete account` strings, asks for no password and loads no script, `firebase.json` publishes `build/web` and leaves the page out of the ignore list |
 | `splash_screen_test.dart` | `SplashScreen` draws the launch logo at `logoWidth`, centred, on black even in a light theme, labelled with the app name, then opens the clock |
@@ -300,6 +332,11 @@ Pattern: hand-written `_Logger`/`_Client` fakes, `mocktail` + `MockPlatformInter
   the saved appearance, so they use `#000000` (Black, the default), and
   `SplashScreen` stays on `DesignColors.dark.bg` too so the hand-off never
   jumps. A user on Light sees black until the clock opens.
+- **A Live Activity cannot be started from the background**, and one left
+  by a killed app stays until the next launch ends it (a finished countdown
+  shows `0:00`). The launcher-icon recipe's
+  `git checkout ios/Runner.xcodeproj/project.pbxproj` keeps the target only
+  once it is committed.
 - **The app id is `live.iajaykumar.quietflip` on every platform.** It lives in
   `android/app/build.gradle.kts` (plus the Kotlin package folder), both
   Xcode projects, `macos/Runner/Configs/AppInfo.xcconfig` and

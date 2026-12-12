@@ -15,10 +15,14 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		90FBC4594FC2A2BC613F6484 /* QuietflipActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60984F61FB1BEEB9C5034FDB /* QuietflipActivity.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A46BDBAA4526E4F6E12AE986 /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0ACDA90F2FF6165DCC4389E /* BarlowCondensed-Bold.ttf */; };
 		A575BFE36CF07FB31C7A6DF6 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 838F90E480CA21BD9952442C /* GoogleService-Info.plist */; };
+		AE9D4C0A63B38826B109B99A /* QuietflipActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C905184EC839698FF76BE15C /* QuietflipActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E5B69C9348CBDD569C5C9684 /* RunningActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA261E33333AE4D12E8DE7FE /* RunningActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,9 +33,27 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
+		E7311E445B947BF989431DA4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 40ED62C4D8CE0EBB61D02063;
+			remoteInfo = QuietflipActivity;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		7CC5292FAE8B935B9A22FC54 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AE9D4C0A63B38826B109B99A /* QuietflipActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -53,6 +75,8 @@
 		3342266C23FE330A962EF768 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		5B77E7F99F31B64A5EE53EE2 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		60984F61FB1BEEB9C5034FDB /* QuietflipActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuietflipActivity.swift; sourceTree = "<group>"; };
+		6E002C11F03340A785B479D6 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -71,7 +95,11 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A63CBB280A8892A11D368251 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		B75CAE05306FAB84008B4FAA /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
+		B91B6EBD417F33B6D4F7264A /* Config.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		BA261E33333AE4D12E8DE7FE /* RunningActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RunningActivityAttributes.swift; path = ../../../../plugins/live_activity/ios/live_activity/Sources/live_activity/RunningActivityAttributes.swift; sourceTree = "<group>"; };
+		C905184EC839698FF76BE15C /* QuietflipActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuietflipActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECC8ABBC1DAA3E38EC1D4E74 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0ACDA90F2FF6165DCC4389E /* BarlowCondensed-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "BarlowCondensed-Bold.ttf"; path = "../../../../packages/design_system/assets/google_fonts/BarlowCondensed-Bold.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -89,6 +117,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				736120DB7DC99D0BA88A06A8 /* Pods_RunnerTests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4A8A90933C14A1A13A31F4B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -134,6 +169,7 @@
 				CF6A3F7581FB305D5507BC70 /* Pods */,
 				3D0A34A75FF634B6C26FB82D /* Frameworks */,
 				838F90E480CA21BD9952442C /* GoogleService-Info.plist */,
+				C108860011B48D0C1FA294BC /* QuietflipActivity */,
 			);
 			sourceTree = "<group>";
 		};
@@ -142,6 +178,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				C905184EC839698FF76BE15C /* QuietflipActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -161,6 +198,19 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		C108860011B48D0C1FA294BC /* QuietflipActivity */ = {
+			isa = PBXGroup;
+			children = (
+				B91B6EBD417F33B6D4F7264A /* Config.xcconfig */,
+				6E002C11F03340A785B479D6 /* Info.plist */,
+				60984F61FB1BEEB9C5034FDB /* QuietflipActivity.swift */,
+				BA261E33333AE4D12E8DE7FE /* RunningActivityAttributes.swift */,
+				F0ACDA90F2FF6165DCC4389E /* BarlowCondensed-Bold.ttf */,
+			);
+			name = QuietflipActivity;
+			path = QuietflipActivity;
 			sourceTree = "<group>";
 		};
 		CF6A3F7581FB305D5507BC70 /* Pods */ = {
@@ -198,6 +248,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		40ED62C4D8CE0EBB61D02063 /* QuietflipActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 797AAF63C45548C50A4FFB0E /* Build configuration list for PBXNativeTarget "QuietflipActivity" */;
+			buildPhases = (
+				BB9FBC5BEEEFA5AE05D32DAC /* Sources */,
+				D4A8A90933C14A1A13A31F4B /* Frameworks */,
+				FDB359973A5F2834CA30DD3F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QuietflipActivity;
+			productName = QuietflipActivity;
+			productReference = C905184EC839698FF76BE15C /* QuietflipActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -208,12 +275,14 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				7CC5292FAE8B935B9A22FC54 /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				087EBDA22FB632FD118F97F3 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C462821CA79C41C24BD5EF0C /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -261,6 +330,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				40ED62C4D8CE0EBB61D02063 /* QuietflipActivity */,
 			);
 		};
 /* End PBXProject section */
@@ -282,6 +352,14 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				A575BFE36CF07FB31C7A6DF6 /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FDB359973A5F2834CA30DD3F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A46BDBAA4526E4F6E12AE986 /* BarlowCondensed-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -401,6 +479,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BB9FBC5BEEEFA5AE05D32DAC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				90FBC4594FC2A2BC613F6484 /* QuietflipActivity.swift in Sources */,
+				E5B69C9348CBDD569C5C9684 /* RunningActivityAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -408,6 +495,12 @@
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		C462821CA79C41C24BD5EF0C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = QuietflipActivity;
+			target = 40ED62C4D8CE0EBB61D02063 /* QuietflipActivity */;
+			targetProxy = E7311E445B947BF989431DA4 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -556,6 +649,30 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
 			name = Profile;
+		};
+		7A263C0FA3EA3A817708EA34 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B91B6EBD417F33B6D4F7264A /* Config.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = QAL4T5U87S;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = QuietflipActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = live.iajaykumar.quietflip.activity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -717,6 +834,56 @@
 			};
 			name = Release;
 		};
+		9845DDA5C41D4085B2DD9858 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B91B6EBD417F33B6D4F7264A /* Config.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = QAL4T5U87S;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = QuietflipActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = live.iajaykumar.quietflip.activity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F6296B48ABB39BEE5F9DBB95 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B91B6EBD417F33B6D4F7264A /* Config.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = QAL4T5U87S;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = QuietflipActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = live.iajaykumar.quietflip.activity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -726,6 +893,16 @@
 				331C8088294A63A400263BE5 /* Debug */,
 				331C8089294A63A400263BE5 /* Release */,
 				331C808A294A63A400263BE5 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		797AAF63C45548C50A4FFB0E /* Build configuration list for PBXNativeTarget "QuietflipActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9845DDA5C41D4085B2DD9858 /* Release */,
+				7A263C0FA3EA3A817708EA34 /* Debug */,
+				F6296B48ABB39BEE5F9DBB95 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
