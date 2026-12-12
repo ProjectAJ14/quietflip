@@ -15,7 +15,7 @@ same-row dependency needs a reason stated in the change.
 | 1 | `core` | `di`, `localization` |
 | 2 | `analytics`, `crashlytics`, `feature_flags` | `core`, `di` |
 | 2 | `network` | `core`, `di`, `localization` |
-| 2 | `device_services` | `core`, `di` |
+| 2 | `device_services` | `core`, `di`, and the `live_activity` plugin |
 | 3 | `notifications` | `core`, `di`, `network` |
 | 3 | `design_system` | `core`, `di`, `localization`, `network` |
 | 3 | `developer` | `core`, `di`, `localization`, `feature_flags` |

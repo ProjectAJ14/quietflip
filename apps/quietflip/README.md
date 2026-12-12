@@ -31,6 +31,13 @@ so a returning visitor gets a new release on the next load. CI does this for
 you: once its checks pass, a push to `main` goes live and a pull request gets a
 preview link (see the root `CLAUDE.md`).
 
+On iOS a running timer or stopwatch also shows as a Live Activity (lock
+screen and Dynamic Island) while System notifications is on. Its views are
+the `QuietflipActivity` widget extension in `ios/` (see `CLAUDE.md`, iOS
+Live Activity). On Android the same thing is an ongoing notification drawn
+as flip cards by the `live_activity` plugin; the app's manifest declares
+nothing for it.
+
 The account-deletion page for Google Play lives at
 `https://quietflip.web.app/delete-account/` (`web/delete-account/index.html`).
 

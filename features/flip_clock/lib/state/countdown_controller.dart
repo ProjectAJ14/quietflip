@@ -6,6 +6,7 @@ import 'package:device_services/device_services.dart';
 import 'package:flip_clock/analytics/clock_analytics.dart';
 import 'package:flip_clock/data/models/clock_settings.dart';
 import 'package:flip_clock/data/repositories/settings_repository.dart';
+import 'package:flip_clock/ui/components/display_value.dart' show presetSpoken;
 import 'package:flutter/foundation.dart';
 import 'package:localization/localization.dart';
 import 'package:timekeeping/timekeeping.dart';
@@ -51,7 +52,9 @@ class CountdownState {
 /// save reads the countdown when it runs, not when it was queued, and leaves
 /// the system alert to a newer transition queued behind it, so the stored
 /// snapshot and the scheduled alert always end at the latest transition,
-/// however long a write takes.
+/// however long a write takes. The running activity (the ongoing system
+/// notification with Pause / Resume / Reset) follows the system alert in
+/// the same queue, so it too ends at the latest transition.
 ///
 /// A pomodoro cycle is the same countdown run once per phase: while the app
 /// is open, a phase that ends chimes for [chimeFor] and the next phase starts
@@ -69,6 +72,7 @@ class CountdownController extends Cubit<CountdownState> {
     Duration tick = const Duration(milliseconds: 250),
     Duration chimeFor = const Duration(seconds: 5),
     ClockAnalytics? analytics,
+    RunningActivity? activity,
   }) : _repository = repository,
        _alerts = alerts,
        _sound = sound,
@@ -80,6 +84,7 @@ class CountdownController extends Cubit<CountdownState> {
        _tickEvery = tick,
        _chimeFor = chimeFor,
        _analytics = analytics,
+       _activity = activity,
        super(const CountdownState()) {
     _countdown = Countdown(now: _now, elapsed: _elapsed);
     _publish();
@@ -87,6 +92,9 @@ class CountdownController extends Cubit<CountdownState> {
 
   /// Notification id of the timer alert.
   static const int alertId = 1;
+
+  /// The countdown's [RunningActivity] id.
+  static const String activityId = 'countdown';
 
   final SettingsRepository _repository;
   final LocalAlerts _alerts;
@@ -104,6 +112,9 @@ class CountdownController extends Cubit<CountdownState> {
   final Duration _tickEvery;
   final Duration _chimeFor;
   final ClockAnalytics? _analytics;
+
+  /// Null shows no running activity.
+  final RunningActivity? _activity;
 
   /// True while [load] restores the saved countdown: restoring is not a
   /// user action, so analytics does not see it.
@@ -158,6 +169,9 @@ class CountdownController extends Cubit<CountdownState> {
       // Restoring may have rebased the end (clock set back while closed):
       // re-save it and move the system alert with it.
       await _running();
+    } else {
+      // Paused: show it again; idle: remove one a past launch left behind.
+      await _queue(_showActivity);
     }
     _publish();
   }
@@ -313,15 +327,17 @@ class CountdownController extends Cubit<CountdownState> {
     }
   }
 
-  /// Brings the system alert in line with the System notifications setting
-  /// after it changes: scheduled for a running countdown when on, cancelled
-  /// when off.
+  /// Brings the system alert and the running activity in line with the
+  /// System notifications setting after it changes: for a running countdown
+  /// the alert is scheduled when on and cancelled when off; the activity
+  /// shows for a running or paused one when on and ends when off.
   Future<void> syncAlert() async {
-    if (_countdown.status != CountdownStatus.running) return;
     final latest = _transitions;
     await _queue(() async {
-      // A newer transition queued meanwhile sets the alert itself.
+      // A newer transition queued meanwhile sets both itself.
       if (latest != _transitions) return;
+      await _showActivity();
+      if (_countdown.status != CountdownStatus.running) return;
       if (_settings().systemAlerts) return _alert();
       await _alerts.cancel(alertId);
     });
@@ -342,13 +358,16 @@ class CountdownController extends Cubit<CountdownState> {
   }
 
   /// Queues this transition's effects: save the countdown as it is when the
-  /// save runs, bring the system alert in line with it unless a newer
-  /// transition queued meanwhile will, then [then].
+  /// save runs, bring the system alert and the running activity in line with
+  /// it unless a newer transition queued meanwhile will, then [then].
   Future<void> _save({Future<void> Function()? then}) {
     final transition = ++_transitions;
     return _queue(() async {
       await _persist();
-      if (transition == _transitions) await _alert();
+      if (transition == _transitions) {
+        await _alert();
+        await _showActivity();
+      }
       await then?.call();
     });
   }
@@ -373,6 +392,48 @@ class CountdownController extends Cubit<CountdownState> {
       case CountdownStatus.idle || CountdownStatus.paused:
         await _alerts.cancel(alertId);
     }
+  }
+
+  /// The running activity for the countdown as it is now: counting down
+  /// with Pause and Reset while running, frozen with Resume and Reset while
+  /// paused, gone when idle, finished or System notifications is off.
+  Future<void> _showActivity() async {
+    final activity = _activity;
+    if (activity == null) return;
+    final c = strings.clock;
+    final reset = (action: RunningActivityAction.reset, label: c.action_reset);
+    final endsAt = _countdown.endsAt;
+    final (time, action) = switch (_countdown.status) {
+      _ when !_settings().systemAlerts => (null, null),
+      CountdownStatus.running when endsAt != null => (
+        CountingDown(
+          startedAt: endsAt.subtract(_countdown.duration),
+          endsAt: endsAt,
+        ),
+        (action: RunningActivityAction.pause, label: c.action_pause),
+      ),
+      CountdownStatus.paused => (
+        Paused(ceilToSecond(_countdown.remaining())),
+        (action: RunningActivityAction.resume, label: c.action_resume),
+      ),
+      _ => (null, null),
+    };
+    if (time == null || action == null) return activity.end(activityId);
+    await activity.show(
+      RunningActivityState(
+        id: activityId,
+        title: switch (_pomodoro) {
+          null => presetSpoken(_countdown.duration),
+          Pomodoro(phase: PomodoroPhase.focus, :final round) =>
+            c.pomodoro_focus(round),
+          Pomodoro(phase: PomodoroPhase.rest, :final round) => c.pomodoro_break(
+            round,
+          ),
+        },
+        time: time,
+        actions: [action, reset],
+      ),
+    );
   }
 
   void _startTicker() {

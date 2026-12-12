@@ -1,0 +1,28 @@
+name: live_activity
+description: "Something that counts down or up, shown outside the app with buttons: an iOS Live Activity (lock screen and Dynamic Island) and an Android ongoing notification drawn as flip cards, behind one small Dart contract for Quietflip."
+version: 0.1.2+3
+publish_to: 'none'
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: live.iajaykumar.live_activity
+        pluginClass: LiveActivityPlugin
+      ios:
+        pluginClass: LiveActivityPlugin
+
+resolution: workspace

@@ -38,8 +38,8 @@ GoRouter(routes: [
 ])
 ```
 
-`init()` needs `Logger`, `KeyValueStore`, `LocalAlerts`, `SoundPlayer` and
-`OrientationLock` in `di`; the clock route also resolves
+`init()` needs `Logger`, `KeyValueStore`, `LocalAlerts`, `RunningActivity`,
+`SoundPlayer` and `OrientationLock` in `di`; the clock route also resolves
 `FullScreenController`, `ScreenWake` and `ScreenBrightness`.
 
 ## Settings
@@ -69,7 +69,10 @@ Everything is saved at once and restored on launch.
   that sound on if it was off, and previews it: a tick three times a second
   apart, an alarm for two loops, with its wave moving in time. Each group
   has its on/off switch (tiles dim while off); System notifications sits
-  under the alarms.
+  under the alarms. With System notifications on, Android also keeps a
+  silent notification up while a timer or the stopwatch runs or is paused:
+  the time on flip cards, counting by itself, with Pause / Resume / Reset
+  (Lap / Pause for a running stopwatch) icon buttons that open the app.
 - **Keep awake:** keep the screen awake; subtle movement (full screen
   shifts the display up to 8 px per axis once a minute, easing over 1 s, a
   jump with reduced motion; it lowers, but does not prevent, burn-in risk).

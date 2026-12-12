@@ -125,6 +125,8 @@ Future<void> init({
     alerts: device_services.LocalAlertsConfig(
       appName: strings.app.name,
       channelName: strings.clock.alerts_channel,
+      // The ongoing timer / stopwatch notification's own channel.
+      activityChannelName: strings.clock.settings_timers,
       // Windows toast identity: app-specific, never change once shipped.
       windowsAppUserModelId: 'live.iajaykumar.quietflip',
       windowsGuid: '8ddafda9-e2f2-475f-a8d7-68b19e8223da',

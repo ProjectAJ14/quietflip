@@ -1001,6 +1001,7 @@ void main() {
               '{"flipSound":true,"tickSound":"clockwork"}',
       )
       ..register<LocalAlerts>(FakeAlerts())
+      ..register<RunningActivity>(FakeRunningActivity())
       ..register<SoundPlayer>(sound)
       ..register<OrientationLock>(FakeOrientation())
       ..register<FullScreenController>(FakeFullScreen());
@@ -1049,6 +1050,7 @@ void main() {
     di
       ..register<KeyValueStore>(FakeStore())
       ..register<LocalAlerts>(FakeAlerts())
+      ..register<RunningActivity>(FakeRunningActivity())
       ..register<SoundPlayer>(FakeSound())
       ..register<FullScreenController>(FakeFullScreen())
       ..register<ScreenWake>(FakeWake())
@@ -1104,6 +1106,7 @@ void main() {
     di
       ..register<KeyValueStore>(store)
       ..register<LocalAlerts>(FakeAlerts())
+      ..register<RunningActivity>(FakeRunningActivity())
       ..register<SoundPlayer>(FakeSound())
       ..register<FullScreenController>(FakeFullScreen())
       ..register<ScreenWake>(FakeWake())

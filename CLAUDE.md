@@ -16,7 +16,8 @@ agent (or person) changing this repository. Before editing, read the nested
 | `apps/quietflip/` | Composition root: `main.dart`, `bootstrap.dart`, app router, splash | features, packages |
 | `features/*` | Vertical slices: screens, state, feature data access, routes | packages, never another feature or an app |
 | `packages/*` | Shared capabilities behind small contracts | lower packages only (see `packages/CLAUDE.md`) |
-| `plugins/*` | Native platform integrations | nothing above them |
+| `plugins/*` | Native platform integrations (`live_activity`: a running timer or stopwatch outside the app, as an iOS Live Activity and as an Android ongoing notification drawn as flip cards) | nothing above them |
+| `apps/quietflip/ios/QuietflipActivity/` | iOS widget extension target: the Live Activity's SwiftUI views (lock screen, Dynamic Island); compiles the `live_activity` plugin's attributes and layout files by reference; version follows the app (see `apps/quietflip/CLAUDE.md`) | the plugin's two shared Swift files |
 | `tool/check.dart` | Format + analyzer gate over every `lib/` and `test/`, plus `tool/` and `apps/quietflip/store_screenshots/` | - |
 | `tool/coverage.dart` | Runs every suite (one package per CPU in parallel), merges LCOV, requires 100% line coverage (skips generated files; web-only `*_web.dart` files run in Chrome from `test/web/` and fail the gate without one) | - |
 | `apps/quietflip/store_screenshots/` | Store screenshot renderer: boots the real app in `flutter test`, composes store cards, writes every store/locale PNG to `apps/quietflip/build/store_screenshots/` (see `apps/quietflip/CLAUDE.md`). Not under `test/`, so `melos run test` and coverage skip it; nothing imports it | the app |
@@ -125,7 +126,14 @@ the `upload-symbols` tool from the Firebase SDK checkout in Xcode's
 DerivedData, using the committed `GoogleService-Info.plist`, no secret. Needs the App ID
 `live.iajaykumar.quietflip` and its App Store Connect app record, and at
 least one registered device on the team (Xcode refuses to create a
-development profile without one). Skipped with a notice when a secret is
+development profile without one). The archive also builds and signs the
+embedded `QuietflipActivity` widget extension (the Live Activity), so
+automatic signing must be able to create or use a second App ID,
+`live.iajaykumar.quietflip.activity` (explicit, no capabilities), and its
+profiles; if the API key's role cannot create identifiers, register that
+App ID once at developer.apple.com. Its version and build number follow
+the app's from the same `--build-name` / `--build-number`. Skipped with a
+notice when a secret is
 missing.
 
 macOS ships from the `macos` job the same way (archive, then `-exportArchive`
@@ -202,6 +210,8 @@ Melos version is used (a global `melos` also works if versions match).
 | `dart run melos run generate` | `build_runner` in packages that use it (`*.g.dart`) |
 | `dart run melos run generate:i69n` | Regenerate `packages/localization` strings |
 | `dart run melos run clean:flutter` | `flutter clean` everywhere |
+| `cd apps/quietflip/android && ./gradlew :live_activity:testDebugUnitTest` | The JUnit tests of the `live_activity` plugin's Android planning code (`gradlew` is not in git: `flutter build apk --config-only` in `apps/quietflip` creates it) |
+| `cd apps/quietflip/ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:RunnerTests -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO` | The XCTest cases of the iOS Live Activity's decisions (28; any installed iPhone simulator; not part of the coverage gate, CI runs them as `iOS unit tests`) |
 | `dart run tool/fetch_store_fonts.dart` | Once per machine/CI cache: the CJK and Devanagari fonts for the store screenshots |
 | `cd apps/quietflip && flutter test store_screenshots/` | Renders every store screenshot (all stores, all 14 languages, contact sheets) into `apps/quietflip/build/store_screenshots/`; fails on a missing file, a wrong pixel size, a failed ready-check or an overflowing headline |
 

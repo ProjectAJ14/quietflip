@@ -49,6 +49,16 @@
 				<string>com.googleusercontent.apps.894286222021-jus4ntkh2i8fkpo4js2rusfusm1mi7n4</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>live.iajaykumar.quietflip.activity</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>quietflip-activity</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
@@ -57,6 +67,8 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

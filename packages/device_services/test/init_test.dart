@@ -1,6 +1,8 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:core/core.dart' show Logger;
 import 'package:device_services/device_services.dart';
+import 'package:device_services/src/running_activity/live_running_activity.dart';
+import 'package:device_services/src/running_activity/no_running_activity.dart';
 import 'package:di/di.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +89,34 @@ void main() {
     for (final player in players) {
       verify(player.dispose).called(1);
     }
+  });
+
+  test('RunningActivity is the live_activity plugin on Android and iOS, and '
+      'nothing on every other platform', () async {
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      await run(platform: platform);
+      final activity = di.get<RunningActivity>();
+      expect(activity, isA<LiveRunningActivity>());
+      // The real plugin has no native side in tests: logged, never thrown.
+      await activity.end('stopwatch');
+      await di.reset();
+      di.register<Logger>(logger);
+    }
+    expect(logger.errors, hasLength(2));
+    await di.reset();
+    for (final (isWeb, platform) in [
+      (true, TargetPlatform.iOS),
+      (false, TargetPlatform.macOS),
+      (false, TargetPlatform.windows),
+      (false, TargetPlatform.linux),
+      (true, TargetPlatform.android),
+    ]) {
+      di.register<Logger>(logger);
+      await run(isWeb: isWeb, platform: platform);
+      expect(di.get<RunningActivity>(), isA<NoRunningActivity>());
+      await di.reset();
+    }
+    di.register<Logger>(logger);
   });
 
   test(

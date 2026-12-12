@@ -335,6 +335,7 @@ void main() {
       di
         ..register<KeyValueStore>(FakeStore())
         ..register<LocalAlerts>(FakeAlerts())
+        ..register<RunningActivity>(FakeRunningActivity())
         ..register<SoundPlayer>(FakeSound())
         ..register<OrientationLock>(FakeOrientation())
         ..register<FullScreenController>(FakeFullScreen());

@@ -75,6 +75,38 @@ class FakeAlerts implements LocalAlerts {
       shown.add(title);
 }
 
+/// Records what each activity shows; [press] plays a button.
+class FakeRunningActivity implements RunningActivity {
+  /// What each id shows now; absent once ended.
+  final Map<String, RunningActivityState> showing = {};
+
+  /// Every [show] and [end] in order: the state, or the ended id.
+  final List<Object> log = [];
+  final _pressed =
+      StreamController<({String id, RunningActivityAction action})>.broadcast();
+
+  @override
+  Future<void> show(RunningActivityState state) async {
+    log.add(state);
+    showing[state.id] = state;
+  }
+
+  @override
+  Future<void> end(String id) async {
+    log.add(id);
+    showing.remove(id);
+  }
+
+  @override
+  Stream<({String id, RunningActivityAction action})> get actions =>
+      _pressed.stream;
+
+  bool get hasListener => _pressed.hasListener;
+
+  void press(String id, RunningActivityAction action) =>
+      _pressed.add((id: id, action: action));
+}
+
 class FakeSound implements SoundPlayer {
   /// Every tick and alarm played, in order.
   final List<TickSound> ticks = [];
