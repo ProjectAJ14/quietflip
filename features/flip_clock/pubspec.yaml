@@ -1,6 +1,6 @@
 name: flip_clock
 description: "Flip clock, countdown timer and stopwatch screens with local settings for Quietflip."
-version: 0.1.2+3
+version: 0.1.3+4
 publish_to: 'none'
 
 environment:

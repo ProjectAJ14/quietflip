@@ -1,3 +1,7 @@
+## 0.1.3+4
+
+ - **FEAT**(flip_clock): apply settings to all devices faster, safe against clock skew. ([5dfddc81](https://github.com/ProjectAJ14/quietflip/commit/5dfddc81fa83a3b5c95a73c7d33d078128e437d4))
+
 ## 0.1.2+3
 
  - Bump version to keep all packages in the workspace in lockstep.

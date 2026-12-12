@@ -1,3 +1,10 @@
+## 0.1.3+4
+
+ - **FIX**(auth): offer Apple sign-in on macOS and let users leave sign-in. ([60bc5b02](https://github.com/ProjectAJ14/quietflip/commit/60bc5b02d33b70bc3b4c8cbf339396b3ca89e4f0))
+ - **FIX**(android): add release OAuth clients to google-services.json. ([9b7e6701](https://github.com/ProjectAJ14/quietflip/commit/9b7e67019548edfa43708addd1906e8ceebd8b3b))
+ - **FEAT**: show a running timer or stopwatch outside the app. ([158179a8](https://github.com/ProjectAJ14/quietflip/commit/158179a8fcfcd5885413fa065282496a6a4088cd))
+ - **DOCS**(store): record App Review notes for Apple's 2.1 information request. ([fabe6762](https://github.com/ProjectAJ14/quietflip/commit/fabe6762074384e29bfae4189a98c11b9d5a879a))
+
 ## 0.1.2+3
 
  - **FIX**(android): drop USE_EXACT_ALARM, request SCHEDULE_EXACT_ALARM on all versions. ([e62b9bb8](https://github.com/ProjectAJ14/quietflip/commit/e62b9bb8d019f38fcd073a9f99f492813b0271c3))

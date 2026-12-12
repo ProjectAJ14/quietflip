@@ -3,6 +3,78 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-12
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`auth` - `v0.1.3+4`](#auth---v0134)
+ - [`cloud_sync` - `v0.1.3+4`](#cloud_sync---v0134)
+ - [`device_services` - `v0.1.3+4`](#device_services---v0134)
+ - [`flip_clock` - `v0.1.3+4`](#flip_clock---v0134)
+ - [`live_activity` - `v0.1.3+4`](#live_activity---v0134)
+ - [`localization` - `v0.1.3+4`](#localization---v0134)
+ - [`quietflip` - `v0.1.3+4`](#quietflip---v0134)
+
+Packages versioned in lockstep only:
+
+> Packages listed below have no changes of their own. Their versions have been bumped to keep all packages in this workspace in lockstep.
+
+ - `analytics` - `v0.1.3+4`
+ - `core` - `v0.1.3+4`
+ - `crashlytics` - `v0.1.3+4`
+ - `dashboard` - `v0.1.3+4`
+ - `design_system` - `v0.1.3+4`
+ - `developer` - `v0.1.3+4`
+ - `di` - `v0.1.3+4`
+ - `feature_flags` - `v0.1.3+4`
+ - `network` - `v0.1.3+4`
+ - `notifications` - `v0.1.3+4`
+ - `timekeeping` - `v0.1.3+4`
+ - `utils` - `v0.1.3+4`
+
+---
+
+#### `auth` - `v0.1.3+4`
+
+ - **FIX**(auth): offer Apple sign-in on macOS and let users leave sign-in. ([60bc5b02](https://github.com/ProjectAJ14/quietflip/commit/60bc5b02d33b70bc3b4c8cbf339396b3ca89e4f0))
+
+#### `cloud_sync` - `v0.1.3+4`
+
+ - **FEAT**(flip_clock): apply settings to all devices faster, safe against clock skew. ([5dfddc81](https://github.com/ProjectAJ14/quietflip/commit/5dfddc81fa83a3b5c95a73c7d33d078128e437d4))
+
+#### `device_services` - `v0.1.3+4`
+
+ - **FEAT**: show a running timer or stopwatch outside the app. ([158179a8](https://github.com/ProjectAJ14/quietflip/commit/158179a8fcfcd5885413fa065282496a6a4088cd))
+
+#### `flip_clock` - `v0.1.3+4`
+
+ - **FEAT**: show a running timer or stopwatch outside the app. ([158179a8](https://github.com/ProjectAJ14/quietflip/commit/158179a8fcfcd5885413fa065282496a6a4088cd))
+ - **FEAT**(flip_clock): apply settings to all devices faster, safe against clock skew. ([5dfddc81](https://github.com/ProjectAJ14/quietflip/commit/5dfddc81fa83a3b5c95a73c7d33d078128e437d4))
+
+#### `live_activity` - `v0.1.3+4`
+
+ - **FEAT**: show a running timer or stopwatch outside the app. ([158179a8](https://github.com/ProjectAJ14/quietflip/commit/158179a8fcfcd5885413fa065282496a6a4088cd))
+
+#### `localization` - `v0.1.3+4`
+
+ - **FEAT**(flip_clock): apply settings to all devices faster, safe against clock skew. ([5dfddc81](https://github.com/ProjectAJ14/quietflip/commit/5dfddc81fa83a3b5c95a73c7d33d078128e437d4))
+
+#### `quietflip` - `v0.1.3+4`
+
+ - **FIX**(auth): offer Apple sign-in on macOS and let users leave sign-in. ([60bc5b02](https://github.com/ProjectAJ14/quietflip/commit/60bc5b02d33b70bc3b4c8cbf339396b3ca89e4f0))
+ - **FIX**(android): add release OAuth clients to google-services.json. ([9b7e6701](https://github.com/ProjectAJ14/quietflip/commit/9b7e67019548edfa43708addd1906e8ceebd8b3b))
+ - **FEAT**: show a running timer or stopwatch outside the app. ([158179a8](https://github.com/ProjectAJ14/quietflip/commit/158179a8fcfcd5885413fa065282496a6a4088cd))
+ - **DOCS**(store): record App Review notes for Apple's 2.1 information request. ([fabe6762](https://github.com/ProjectAJ14/quietflip/commit/fabe6762074384e29bfae4189a98c11b9d5a879a))
+
+
 ## 2026-12-05
 
 ### Changes

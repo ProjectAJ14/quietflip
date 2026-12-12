@@ -1,3 +1,7 @@
+## 0.1.3+4
+
+ - **FIX**(auth): offer Apple sign-in on macOS and let users leave sign-in. ([60bc5b02](https://github.com/ProjectAJ14/quietflip/commit/60bc5b02d33b70bc3b4c8cbf339396b3ca89e4f0))
+
 ## 0.1.2+3
 
  - Bump version to keep all packages in the workspace in lockstep.
